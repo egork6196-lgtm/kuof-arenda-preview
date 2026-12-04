@@ -1,137 +1,566 @@
 const categories = {
+  industrial: {
+    name: 'Склады и производство',
+    logistics: 'На территории 4 въезда, парковка, грузовые лифты и кран-балка. Заранее сообщите габариты транспорта или оборудования для согласования маршрута.',
+  },
+  retail: {
+    name: 'Торговые',
+    logistics: 'Отдельный вход с улицы Ленина через крыльцо. Удобный подъезд и парковка рядом с корпусом.',
+  },
   office: {
     name: 'Офисы',
-    type: 'Офис',
-    specs: ['Этаж', 'Планировка', 'Отделка'],
-    logistics: 'Перед просмотром уточните, к какому входу подъехать и как пройти до офиса.',
-  },
-  storage: {
-    name: 'Склады',
-    type: 'Склад',
-    specs: ['Размер ворот', 'Зона погрузки', 'Подъезд грузового транспорта'],
-    logistics: 'Заранее согласуйте маршрут разгрузки и сообщите габариты грузового транспорта.',
-  },
-  production: {
-    name: 'Производство',
-    type: 'Производственный цех',
-    specs: ['Электрическая мощность', 'Вентиляция', 'Полезная высота'],
-    logistics: 'Перед просмотром сообщите габариты оборудования и транспорта, чтобы уточнить маршрут доставки на площадку.',
+    logistics: 'Корпус 4 расположен на территории ул. Ленина, 95. Перед просмотром уточните, к какому входу удобнее подъехать.',
   },
 };
 
 const properties = {
-  'office-window': {
-    title: 'Офис с окном',
+  'prod-776': {
+    title: 'Склад и производство · 776,3 м²',
+    category: 'industrial',
+    type: 'Склад / производство',
+    area: '776,3 м²',
+    rate: 'Уточняется по телефону',
+    short: '1-й этаж · ворота в ангар · высота 3,36 м',
+    description: 'Большой производственно-складской зал площадью 751,9 м² (42,70 × 17,97 м) и две отдельные комнаты (10,7 и 13,7 м²). Из зала грузовые ворота ведут в ангар с прямым заездом с улицы. Высота по обмерному плану — 3,36 м.',
+    terms: 'Стоимость аренды, срок договора и условия подключения оборудования уточняются по телефону.',
+    specs: [
+      ['Общая площадь', '776,3 м² (зал 751,9 м² + комнаты 13,7 и 10,7 м²)'],
+      ['Этаж', '1-й этаж'],
+      ['Высота потолков', '3,36 м (по обмерному плану)'],
+      ['Габариты зала', '42,70 × 17,97 м'],
+      ['Погрузка и заезд', 'Грузовые ворота в ангар с заездом с улицы'],
+      ['Сигнализация', 'Отсутствует'],
+    ],
+    views: [
+      ['assets/lots/prod-776-photo-1.webp', 'Основной зал с колоннами и электрощитом', 'Фотография помещения'],
+      ['assets/lots/prod-776-plan.webp', 'Обмерный план · 776,3 м² (1-й этаж)', 'Планировка'],
+    ],
+  },
+  'prod-175': {
+    title: 'Помещение № 11 · 175 м²',
+    category: 'industrial',
+    type: 'Офис / склад / производство',
+    area: '175 м²',
+    rate: 'Уточняется по телефону',
+    short: 'Корпус 2, 2-й этаж · 2 кабинета и санузел',
+    description: 'Светлое помещение с чистой отделкой, подходящее под офис, склад или лёгкое производство. Включает основной зал 153,16 м² с рядом окон, два отдельных кабинета (8,4 и 9,6 м²), собственный санузел и пожарный выход на улицу по наружной лестнице.',
+    terms: 'Подходит для офисной, складской или производственной деятельности. Ставка и срок аренды уточняются по телефону.',
+    specs: [
+      ['Общая площадь', '175 м² (основной зал 153,16 м²)'],
+      ['Расположение', 'Корпус 2, 2-й этаж'],
+      ['Кабинеты', '2 отдельных кабинета (8,4 и 9,6 м²)'],
+      ['Санузел', 'Отдельный санузел внутри (3,84 м²)'],
+      ['Выход', 'Пожарный выход на улицу по наружной лестнице'],
+      ['Сигнализация', 'Охранная и пожарная'],
+    ],
+    views: [
+      ['assets/lots/prod-175-photo-1.webp', 'Основной зал и входы в кабинеты', 'Фотография помещения'],
+      ['assets/lots/prod-175-plan.webp', 'Планировка · 175 м² (корпус 2, 2-й этаж)', 'Планировка'],
+    ],
+  },
+  'prod-384': {
+    title: 'Склад № 11 · 384,6 м²',
+    category: 'industrial',
+    type: 'Склад / производство',
+    area: '384,6 м²',
+    rate: 'Уточняется по телефону',
+    short: '3-й этаж · грузовой лифт · зал + 3 комнаты',
+    description: 'Светлое помещение под склад или производство на 3-м этаже с грузовым лифтом. В составе основной зал № 61 (286,8 м²) с окнами по обеим сторонам и три отдельные комнаты (76,6 м², 12,1 м² и 9,1 м²).',
+    terms: 'Условия аренды, возможность зонирования и ставку уточняйте по телефону.',
+    specs: [
+      ['Общая площадь', '384,6 м² (зал 286,8 м² + 3 комнаты)'],
+      ['Этаж', '3-й этаж'],
+      ['Подъём грузов', 'Грузовой лифт'],
+      ['Габариты', '33,38 × 11,70 м'],
+      ['Дополнительные комнаты', '№ 62 (76,6 м²), № 60 (12,1 м²), № 59 (9,1 м²)'],
+      ['Сигнализация', 'Охранная и пожарная'],
+    ],
+    views: [
+      ['assets/lots/prod-384-photo-2.webp', 'Основной зал с колоннами и окнами', 'Фотография помещения'],
+      ['assets/lots/prod-384-photo-3.webp', 'Смежное светлое помещение', 'Фотография помещения'],
+      ['assets/lots/prod-384-photo-1.webp', 'Помещение вдоль линии окон', 'Фотография помещения'],
+      ['assets/lots/prod-384-plan.webp', 'Обмерный план · 384,6 м² (3-й этаж)', 'Планировка'],
+    ],
+  },
+  'warehouse-105': {
+    title: 'Склад № 12 · 105,2 м²',
+    category: 'industrial',
+    type: 'Склад / производство',
+    area: '105,2 м²',
+    rate: 'Уточняется по телефону',
+    short: '3-й этаж · высота 3,05 м · сигнализация',
+    description: 'Изолированное складское помещение на 3-м этаже со входом с лестничной площадки. Прямоугольный зал 7,36 × 14,51 м, высота потолков по обмерному плану — 3,05 м. Установлены охранная и пожарная сигнализации.',
+    terms: 'Стоимость и условия аренды уточняются по телефону.',
+    specs: [
+      ['Общая площадь', '105,2 м²'],
+      ['Этаж', '3-й этаж'],
+      ['Высота потолков', '3,05 м (по обмерному плану)'],
+      ['Габариты', '7,36 × 14,51 м'],
+      ['Вход', 'С лестничной площадки'],
+      ['Сигнализация', 'Охранная и пожарная'],
+    ],
+    views: [
+      ['assets/lots/warehouse-105-photo-2.webp', 'Общий вид складского зала', 'Фотография помещения'],
+      ['assets/lots/warehouse-105-photo-1.webp', 'Вид вглубь помещения', 'Фотография помещения'],
+      ['assets/lots/warehouse-105-photo-3.webp', 'Входная зона и проход в зал', 'Фотография помещения'],
+      ['assets/lots/warehouse-105-plan.webp', 'Обмерный план · 105,2 м² (3-й этаж)', 'Планировка'],
+    ],
+  },
+  'warehouse-62': {
+    title: 'Склад № 7 · 62 м²',
+    category: 'industrial',
+    type: 'Склад / производство / офис',
+    area: '62 м²',
+    rate: 'Уточняется по телефону',
+    short: '2-й этаж · 2 зоны (22,6 + 39,4 м²) · сигнализация',
+    description: 'Универсальное помещение на 2-м этаже под склад, офис или небольшое производство. Состоит из двух смежных комнат: № 50 (22,6 м²) и № 51 (39,4 м²). Рядом на лестничной площадке расположен санузел.',
+    terms: 'Стоимость, срок аренды и формат использования уточняйте по телефону.',
+    specs: [
+      ['Общая площадь', '62 м² (№ 50 — 22,6 м² и № 51 — 39,4 м²)'],
+      ['Этаж', '2-й этаж'],
+      ['Назначение', 'Склад, офис или небольшое производство'],
+      ['Санузел', 'Рядом на лестничной площадке'],
+      ['Сигнализация', 'Охранная и пожарная'],
+    ],
+    views: [
+      ['assets/lots/warehouse-62-photo-1.webp', 'Переход между двумя зонами помещения', 'Фотография помещения'],
+      ['assets/lots/warehouse-62-plan.webp', 'Обмерный план · 62 м² (2-й этаж)', 'Планировка'],
+    ],
+  },
+  'warehouse-468': {
+    title: 'Общий склад · 468,7 м²',
+    category: 'industrial',
+    type: 'Склад / производство',
+    area: '468,7 м²',
+    rate: 'Уточняется по телефону',
+    short: '2-й этаж · блоки 388,3 + 80,4 м² · лифт',
+    description: 'Крупный складской или производственный блок на 2-м этаже с грузовым лифтом. Состоит из основного зала № 52 (388,3 м²) и смежного помещения № 53 (80,4 м²), соединённых внутренним проходом. Высота потолков 3,42 м.',
+    terms: 'Стоимость и условия аренды уточняются по телефону.',
+    specs: [
+      ['Общая площадь', '468,7 м² (388,3 м² + 80,4 м²)'],
+      ['Этаж', '2-й этаж'],
+      ['Высота потолков', '3,42 м'],
+      ['Подъём грузов', 'Грузовой лифт'],
+      ['Сигнализация', 'Охранная и пожарная по всему складу'],
+    ],
+    views: [
+      ['assets/lots/warehouse-468-plan.webp', 'Обмерный план · 468,7 м² (2-й этаж)', 'Планировка'],
+    ],
+  },
+  'warehouse-195': {
+    title: 'Склад № 1 · 195 м²',
+    category: 'industrial',
+    type: 'Склад / производство',
+    area: '195 м²',
+    rate: 'Уточняется по телефону',
+    short: 'Корпус 2, 1-й этаж · грузовые ворота · санузел',
+    description: 'Склад на 1-м этаже корпуса 2 с собственными грузовыми воротами для удобной погрузки и разгрузки. Внутри предусмотрены отдельный санузел и кладовая. Установлены охранная и пожарная сигнализации.',
+    terms: 'Стоимость и условия аренды уточняются по телефону.',
+    specs: [
+      ['Общая площадь', '195 м² (по актуальному эскизу)'],
+      ['Расположение', 'Корпус 2, 1-й этаж'],
+      ['Погрузка', 'Грузовые ворота'],
+      ['Инфраструктура', 'Отдельный санузел и кладовая'],
+      ['Сигнализация', 'Охранная и пожарная'],
+    ],
+    views: [
+      ['assets/lots/warehouse-195-plan.webp', 'Планировка · 195 м² (корпус 2, 1-й этаж)', 'Планировка'],
+    ],
+  },
+  'retail-65': {
+    title: 'Торговое помещение · 65,6 м²',
+    category: 'retail',
+    type: 'Торговое помещение',
+    area: '65,6 м²',
+    rate: 'Уточняется по телефону',
+    short: '1-й этаж · вход с ул. Ленина · два зала',
+    description: 'Торговое помещение на 1-м этаже с отдельным входом с улицы Ленина через крыльцо. Включает два смежных светлых зала: № 24 (34,4 м²) и № 32 (31,2 м²). Ранее в помещении работал магазин. Есть охранная и пожарная сигнализация.',
+    terms: 'Стоимость и условия аренды торговой площади уточняйте по телефону.',
+    specs: [
+      ['Общая площадь', '65,6 м² (№ 24 — 34,4 м² и № 32 — 31,2 м²)'],
+      ['Этаж', '1-й этаж'],
+      ['Вход', 'Отдельный вход с улицы Ленина через крыльцо'],
+      ['Планировка', 'Два смежных зала'],
+      ['Сигнализация', 'Охранная и пожарная'],
+    ],
+    views: [
+      ['assets/lots/retail-65-photo-2.webp', 'Основной торговый зал с окном и выходом', 'Фотография помещения'],
+      ['assets/lots/retail-65-photo-1.webp', 'Второй зал с ровным освещением', 'Фотография помещения'],
+      ['assets/lots/retail-65-photo-3.webp', 'Переход между торговыми залами', 'Фотография помещения'],
+      ['assets/lots/retail-65-plan.webp', 'Обмерный план · 65,6 м² (1-й этаж)', 'Планировка'],
+    ],
+  },
+  'retail-29': {
+    title: 'Торговое помещение · 29,2 м²',
+    category: 'retail',
+    type: 'Торговое помещение',
+    area: '29,2 м²',
+    rate: 'Уточняется по телефону',
+    short: '1-й этаж · вход с ул. Ленина · свой санузел',
+    description: 'Компактное торговое помещение на 1-м этаже с отдельным входом с улицы Ленина через крыльцо. Внутри расположены основные комнаты (13,8 м², 5,9 м², 5,8 м²) и собственный санузел. Подключены охранная и пожарная сигнализации.',
+    terms: 'Стоимость и условия аренды торговой площади уточняйте по телефону.',
+    specs: [
+      ['Общая площадь', '29,2 м²'],
+      ['Этаж', '1-й этаж'],
+      ['Вход', 'Отдельный вход с улицы Ленина через крыльцо'],
+      ['Санузел', 'Собственный санузел внутри помещения'],
+      ['Сигнализация', 'Охранная и пожарная'],
+    ],
+    views: [
+      ['assets/lots/retail-29-plan.webp', 'Обмерный план · 29,2 м² (1-й этаж)', 'Планировка'],
+    ],
+  },
+  'office-k4': {
+    title: 'Офисы в корпусе 4 · 10–30 м²',
     category: 'office',
-    description: 'При выборе офиса проверьте, как разместить рабочие места и хватает ли естественного света. Планировку и этаж можно уточнить перед просмотром.',
-    views: [['office-window', 'Общий вид'], ['office-detail', 'Вид со стороны окна']],
-  },
-  'office-tile': {
-    title: 'Офис с плиточным полом',
-    category: 'office',
-    description: 'При подборе офиса для сотрудников или приёма клиентов уточните планировку, состояние отделки и доступ в помещение.',
-    views: [['office-tile', 'Общий вид'], ['office-detail', 'Вид со стороны окна']],
-  },
-  'office-corner': {
-    title: 'Угловой офис',
-    category: 'office',
-    description: 'При выборе углового офиса оцените расположение рабочих мест и освещение в течение дня. Планировку и состояние отделки можно уточнить перед просмотром.',
-    views: [['office-corner', 'Общий вид офиса'], ['office-detail', 'Вид со стороны окна']],
-  },
-  'storage-columns': {
-    title: 'Склад с колоннами',
-    category: 'storage',
-    description: 'Проверьте, хватает ли места между колоннами для стеллажей, проезда техники и перемещения груза.',
-    views: [['storage-columns', 'Вид вдоль зала'], ['storage-detail', 'Схема зоны разгрузки']],
-  },
-  'storage-window': {
-    title: 'Склад с окном',
-    category: 'storage',
-    description: 'На просмотре можно оценить планировку и выяснить, подходят ли условия помещения для вашего товара и режима хранения.',
-    views: [['storage-window', 'Вид со стороны окна'], ['storage-detail', 'Схема зоны разгрузки']],
-  },
-  'storage-gate': {
-    title: 'Склад с воротами',
-    category: 'storage',
-    description: 'Для склада с воротами уточните размеры проёма, порядок разгрузки и маршрут движения груза. На просмотре можно оценить, как разместить стеллажи и организовать проходы.',
-    views: [['storage-gate', 'Вид со стороны ворот'], ['storage-detail', 'Схема зоны разгрузки']],
-  },
-  'workshop-columns': {
-    title: 'Цех с колоннами',
-    category: 'production',
-    description: 'До просмотра сообщите, какое оборудование планируете разместить. На месте можно проверить расстановку станков, проходы между колоннами и путь доставки оборудования.',
-    views: [['workshop-columns', 'Общий вид цеха'], ['workshop-cross', 'Вид между колоннами'], ['workshop-access', 'Подъезд к цеху']],
-  },
-  'workshop-panel': {
-    title: 'Цех с электрощитом',
-    category: 'production',
-    description: 'Для оценки помещения уточните требования к подключению станков, вентиляции и высоте. Доступная мощность согласовывается для конкретного помещения.',
-    views: [['workshop-panel', 'Зона подключения'], ['workshop-access', 'Подъезд к цеху']],
-  },
-  'workshop-open': {
-    title: 'Цех открытой планировки',
-    category: 'production',
-    description: 'При подборе цеха открытой планировки продумайте размещение оборудования, рабочих зон и проходов. Требования к подключению и доставке оборудования стоит обсудить перед просмотром.',
-    views: [['workshop-open', 'Общий вид цеха'], ['workshop-access', 'Подъезд к цеху']],
+    type: 'Офисные помещения',
+    area: 'От 10,3 до 30,1 м²',
+    rate: '428 ₽/м² + общая зона 350 ₽/м²',
+    short: 'Корпус 4, 2-й этаж · от 428 ₽/м² · кабинеты с окнами',
+    description: 'Изолированные офисные кабинеты на 2-м этаже корпуса 4 площадью от 10,3 до 30,1 м². В каждом кабинете естественное освещение, чистовая отделка и отопление. На этаже расположены два санузла и широкий коридор.',
+    terms: 'Ставка аренды: 428 ₽/м² плюс общая зона 350 ₽/м². Уточните свободные номера кабинетов по телефону.',
+    specs: [
+      ['Диапазон площадей', 'От 10,3 до 30,1 м² (№ 19–24, № 26–34)'],
+      ['Расположение', 'Корпус 4, 2-й этаж'],
+      ['Ставка аренды', '428 ₽/м² + общая зона 350 ₽/м²'],
+      ['Освещение', 'Окна в каждом кабинете'],
+      ['Санузлы', 'Два санузла на этаже'],
+    ],
+    views: [
+      ['assets/lots/office-k4-photo-5.webp', 'Светлый офис с окном и плиточным полом', 'Фотография помещения'],
+      ['assets/lots/office-k4-photo-1.webp', 'Кабинет с окном и видом на город', 'Фотография помещения'],
+      ['assets/lots/office-k4-photo-4.webp', 'Офисное помещение с жалюзи', 'Фотография помещения'],
+      ['assets/lots/office-k4-photo-2.webp', 'Коридор 2-го этажа корпуса 4', 'Фотография помещения'],
+      ['assets/lots/office-k4-plan.webp', 'Планировка 2-го этажа · кабинеты 10,3–30,1 м²', 'Планировка'],
+    ],
   },
 };
 
 const id = new URLSearchParams(window.location.search).get('id');
 
 if (Object.hasOwn(properties, id)) {
-  showProperty(properties[id]);
+  showProperty(id, properties[id]);
 } else {
   document.getElementById('property-empty').hidden = false;
 }
 
-function showProperty(property) {
+function showProperty(currentId, property) {
   const category = categories[property.category];
   document.title = `${property.title} — КУОФ`;
 
-  document.getElementById('property-category').textContent = `${category.name} · Пример карточки`;
+  const metaDescription = document.querySelector('meta[name="description"]');
+  if (metaDescription) {
+    metaDescription.setAttribute('content', `${property.title} (${property.type}) в аренду в Каменске-Уральском, ул. Ленина, 95 — КУОФ.`);
+  }
+
+  document.getElementById('property-category').textContent = category.name;
   document.getElementById('property-title').textContent = property.title;
-  document.getElementById('property-type').textContent = category.type;
+  document.getElementById('property-type').textContent = property.type;
+  document.getElementById('property-area').textContent = property.area;
+  document.getElementById('property-rate').textContent = property.rate;
   document.getElementById('property-description').textContent = property.description;
+  document.getElementById('property-terms').textContent = property.terms;
   document.getElementById('property-logistics').textContent = category.logistics;
   document.querySelector('[data-lightbox-title]').textContent = property.title;
 
-  for (const link of document.querySelectorAll('[data-return]')) {
+  for (const link of document.querySelectorAll('[data-return], [data-return-all]')) {
     link.href = `index.html#${property.category}`;
   }
   document.querySelector('.property-back').textContent = `К разделу «${category.name}»`;
+  const returnAll = document.querySelector('[data-return-all]');
+  if (returnAll) returnAll.textContent = `Все помещения раздела «${category.name}»`;
 
   const specs = document.getElementById('property-specs');
-  for (const name of category.specs) {
+  for (const [name, value] of property.specs) {
     const row = document.createElement('div');
     const label = document.createElement('dt');
-    const value = document.createElement('dd');
+    const val = document.createElement('dd');
     label.textContent = name;
-    value.textContent = 'Уточняется';
-    row.append(label, value);
+    val.textContent = value;
+    row.append(label, val);
     specs.append(row);
   }
 
   setupGallery(property.views);
+  renderRelated(currentId, property.category, category.name);
+  setupCopyPhone();
   document.getElementById('property').hidden = false;
+}
+
+function renderRelated(currentId, categoryKey, categoryName) {
+  const siblings = Object.entries(properties).filter(
+    ([key, item]) => item.category === categoryKey && key !== currentId
+  );
+
+  if (!siblings.length) return;
+
+  const section = document.getElementById('property-related');
+  const title = document.getElementById('related-title');
+  const track = document.getElementById('property-related-grid');
+  if (title) title.textContent = `Другие помещения: ${categoryName.toLowerCase()}`;
+  if (siblings.length === 1) track.classList.add('is-single');
+
+  for (const [key, item] of siblings) {
+    const [coverSrc, , coverKind] = item.views[0];
+    const isPlan = coverKind === 'Планировка';
+    const card = document.createElement('article');
+    card.className = 'related-card';
+
+    const media = document.createElement('div');
+    media.className = isPlan ? 'related-card__media is-plan' : 'related-card__media';
+
+    const areaBadge = document.createElement('span');
+    areaBadge.className = 'related-card__area';
+    areaBadge.textContent = item.area;
+    media.append(areaBadge);
+
+    const img = document.createElement('img');
+    img.src = `assets/lots/${key}-card.webp`;
+    img.alt = '';
+    img.width = 840;
+    img.height = isPlan ? 560 : 525;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    media.append(img);
+
+    const body = document.createElement('div');
+    body.className = 'related-card__body';
+
+    const h3 = document.createElement('h3');
+    h3.className = 'related-card__title';
+    h3.textContent = item.title;
+
+    const summary = document.createElement('p');
+    summary.className = 'related-card__summary';
+    summary.textContent = item.short;
+
+    const link = document.createElement('a');
+    link.className = 'related-card__link';
+    link.href = `property.html?id=${encodeURIComponent(key)}`;
+    link.innerHTML = '<span>Смотреть карточку</span><span class="icon icon-up-right" aria-hidden="true"></span>';
+
+    body.append(h3, summary, link);
+    card.append(media, body);
+    track.append(card);
+  }
+
+  section.hidden = false;
+  setupRelatedCarousel(section, track);
+}
+
+function setupRelatedCarousel(section, track) {
+  const controls = section.querySelector('[data-related-controls]');
+  const progress = section.querySelector('[data-related-progress]');
+  const thumb = section.querySelector('[data-related-thumb]');
+  const buttons = Array.from(section.querySelectorAll('[data-related-step]'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const AUTOPLAY_MS = 4500;
+  let slide;
+  let autoTimer;
+  let pausedByHover = false;
+  let pausedByFocus = false;
+  let isVisibleInView = true;
+
+  function metrics() {
+    const [first, second] = track.children;
+    const stride = second
+      ? Math.max(1, second.getBoundingClientRect().left - first.getBoundingClientRect().left)
+      : Math.max(1, track.clientWidth);
+    const total = track.childElementCount;
+    const visible = Math.max(1, Math.floor((track.clientWidth + 8) / stride));
+    const lastStart = Math.max(0, total - visible);
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const index = slide?.index ?? (
+      maxScroll <= 2
+        ? 0
+        : Math.max(0, Math.min(lastStart, Math.round(track.scrollLeft / stride)))
+    );
+    return { stride, total, visible, lastStart, maxScroll, index };
+  }
+
+  function sync() {
+    const { total, visible, maxScroll } = metrics();
+    const canScroll = maxScroll > 4;
+    if (controls) controls.hidden = !canScroll;
+    if (progress) progress.hidden = !canScroll;
+
+    if (thumb && canScroll) {
+      const thumbRatio = Math.min(1, visible / Math.max(1, total));
+      const scrollRatio = Math.min(1, Math.max(0, track.scrollLeft / maxScroll));
+      const thumbPercent = thumbRatio * 100;
+      const travel = (100 - thumbPercent) / Math.max(thumbPercent, 1) * 100;
+      thumb.style.width = `${thumbPercent}%`;
+      thumb.style.transform = `translateX(${scrollRatio * travel}%)`;
+    }
+  }
+
+  function stopSlide() {
+    if (!slide) return;
+    cancelAnimationFrame(slide.frame);
+    track.classList.remove('is-sliding');
+    slide = undefined;
+  }
+
+  function scrollToIndex(targetIndex) {
+    const { stride, lastStart, maxScroll } = metrics();
+    if (maxScroll <= 4) return;
+    const clamped = ((targetIndex % (lastStart + 1)) + (lastStart + 1)) % (lastStart + 1);
+    const from = track.scrollLeft;
+    const to = Math.min(clamped * stride, maxScroll);
+    stopSlide();
+
+    if (reducedMotion.matches || Math.abs(to - from) < 1) {
+      track.scrollLeft = to;
+      sync();
+      return;
+    }
+
+    const duration = Math.min(720, 480 + Math.abs(to - from) * .18);
+    const animation = { index: clamped, frame: 0 };
+    let start;
+    slide = animation;
+    track.classList.add('is-sliding');
+
+    function stepFrame(ts) {
+      start ??= ts;
+      const t = Math.min((ts - start) / duration, 1);
+      const ease = t * t * (3 - 2 * t);
+      track.scrollLeft = from + (to - from) * ease;
+      sync();
+      if (t < 1) {
+        animation.frame = requestAnimationFrame(stepFrame);
+      } else {
+        stopSlide();
+        sync();
+      }
+    }
+
+    animation.frame = requestAnimationFrame(stepFrame);
+  }
+
+  function advance(step) {
+    const { index } = metrics();
+    scrollToIndex(index + step);
+  }
+
+  function stopAutoplay() {
+    if (autoTimer) {
+      window.clearInterval(autoTimer);
+      autoTimer = undefined;
+    }
+  }
+
+  function startAutoplay() {
+    stopAutoplay();
+    const { maxScroll } = metrics();
+    if (reducedMotion.matches || maxScroll <= 4 || pausedByHover || pausedByFocus || !isVisibleInView || document.hidden) {
+      return;
+    }
+    autoTimer = window.setInterval(() => advance(1), AUTOPLAY_MS);
+  }
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      advance(Number(btn.dataset.relatedStep));
+      startAutoplay();
+    });
+  }
+
+  track.addEventListener('scroll', () => {
+    if (!slide) sync();
+  }, { passive: true });
+
+  const interrupt = () => {
+    if (slide) stopSlide();
+    stopAutoplay();
+  };
+  track.addEventListener('pointerdown', interrupt, { passive: true });
+  track.addEventListener('wheel', interrupt, { passive: true });
+
+  track.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    advance(event.key === 'ArrowLeft' ? -1 : 1);
+    startAutoplay();
+  });
+
+  section.addEventListener('pointerenter', () => {
+    pausedByHover = true;
+    stopAutoplay();
+  });
+  section.addEventListener('pointerleave', () => {
+    pausedByHover = false;
+    startAutoplay();
+  });
+  section.addEventListener('focusin', () => {
+    pausedByFocus = true;
+    stopAutoplay();
+  });
+  section.addEventListener('focusout', event => {
+    if (!section.contains(event.relatedTarget)) {
+      pausedByFocus = false;
+      startAutoplay();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAutoplay();
+    else startAutoplay();
+  });
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      isVisibleInView = Boolean(entries[0]?.isIntersecting);
+      if (isVisibleInView) startAutoplay();
+      else stopAutoplay();
+    }, { threshold: 0.15 });
+    io.observe(section);
+  }
+
+  window.addEventListener('resize', () => {
+    stopSlide();
+    sync();
+    startAutoplay();
+  });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) stopAutoplay();
+    else startAutoplay();
+  });
+
+  requestAnimationFrame(() => {
+    sync();
+    startAutoplay();
+  });
 }
 
 function setupGallery(views) {
   const gallery = document.querySelector('[data-gallery]');
   const lightbox = document.querySelector('[data-lightbox]');
   const expand = gallery.querySelector('[data-gallery-expand]');
+  const stageExpand = gallery.querySelector('[data-stage-expand]');
   const thumbStrip = gallery.querySelector('[data-gallery-thumbs]');
   const surfaces = [gallery, lightbox].map(container => ({
     image: container.querySelector('[data-gallery-image]'),
     caption: container.querySelector('[data-gallery-caption]'),
+    kind: container.querySelector('[data-gallery-kind]'),
     count: container.querySelector('[data-gallery-count]'),
   }));
 
-  const thumbnails = views.map(([file, caption], index) => {
+  const isSingle = views.length <= 1;
+  if (isSingle) {
+    thumbStrip.hidden = true;
+    for (const btn of document.querySelectorAll('[data-step], [data-gallery-count]')) {
+      btn.hidden = true;
+    }
+  }
+
+  const thumbnails = views.map(([src, caption], index) => {
     const button = document.createElement('button');
     const image = document.createElement('img');
     button.type = 'button';
     button.setAttribute('aria-label', `Кадр ${index + 1}: ${caption}`);
-    image.src = imagePath(file);
+    image.src = src;
     image.alt = '';
     image.width = 1200;
     image.height = 800;
@@ -143,6 +572,7 @@ function setupGallery(views) {
   });
 
   let current = 0;
+  let lastSwipeAt = 0;
   showFrame(current);
 
   for (const container of [gallery, lightbox]) {
@@ -150,18 +580,31 @@ function setupGallery(views) {
       button.addEventListener('click', () => showFrame(current + Number(button.dataset.step)));
     }
     container.addEventListener('keydown', event => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (isSingle || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         showFrame(current + (event.key === 'ArrowLeft' ? -1 : 1));
       }
     });
-    enableSwipe(container.querySelector('[data-swipe]'), step => showFrame(current + step));
+    if (!isSingle) {
+      enableSwipe(container.querySelector('[data-swipe]'), step => {
+        lastSwipeAt = Date.now();
+        showFrame(current + step);
+      });
+    }
   }
 
   if (typeof lightbox.showModal === 'function') {
-    expand.addEventListener('click', () => lightbox.showModal());
+    const openLightbox = () => {
+      if (Date.now() - lastSwipeAt < 250) return;
+      lightbox.showModal();
+    };
+    expand.addEventListener('click', openLightbox);
+    stageExpand?.addEventListener('click', openLightbox);
     lightbox.querySelector('[data-lightbox-close]').addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('click', event => {
+      if (event.target === lightbox) lightbox.close();
+    });
     lightbox.addEventListener('close', () => expand.focus({ preventScroll: true }));
   } else {
     expand.hidden = true;
@@ -169,11 +612,12 @@ function setupGallery(views) {
 
   function showFrame(index) {
     current = (index + views.length) % views.length;
-    const [file, caption] = views[current];
+    const [src, caption, kind] = views[current];
     for (const surface of surfaces) {
-      surface.image.src = imagePath(file);
-      surface.image.alt = `Схема: ${caption.toLowerCase()}`;
+      surface.image.src = src;
+      surface.image.alt = caption;
       surface.caption.textContent = caption;
+      if (surface.kind) surface.kind.textContent = kind || 'Фотография помещения';
       surface.count.textContent = `${current + 1} / ${views.length}`;
     }
     for (const [position, button] of thumbnails.entries()) {
@@ -183,8 +627,39 @@ function setupGallery(views) {
   }
 }
 
-function imagePath(file) {
-  return `assets/preview/${file}.svg`;
+function setupCopyPhone() {
+  const copyBtn = document.querySelector('[data-copy-phone]');
+  if (!copyBtn) return;
+  const label = copyBtn.querySelector('[data-copy-label]');
+  const status = document.querySelector('[data-copy-status]');
+  let timer;
+
+  copyBtn.addEventListener('click', async () => {
+    const phone = copyBtn.dataset.copyPhone || '+7 912 285 00 46';
+    try {
+      await navigator.clipboard.writeText(phone);
+    } catch {
+      const tmp = document.createElement('textarea');
+      tmp.value = phone;
+      tmp.setAttribute('readonly', '');
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.append(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      tmp.remove();
+    }
+
+    copyBtn.classList.add('is-copied');
+    if (label) label.textContent = 'Номер скопирован';
+    if (status) status.textContent = `Номер ${phone} скопирован`;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      copyBtn.classList.remove('is-copied');
+      if (label) label.textContent = 'Скопировать номер';
+      if (status) status.textContent = '';
+    }, 2200);
+  });
 }
 
 function enableSwipe(stage, move) {

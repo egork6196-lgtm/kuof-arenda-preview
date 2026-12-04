@@ -4,6 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3eb">
+  <meta name="description" content="КУОФ — карточка коммерческого помещения в аренду в Каменске-Уральском, ул. Ленина, 95.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="КУОФ">
+  <meta property="og:title" content="Помещение в аренду — КУОФ">
+  <meta property="og:description" content="Аренда складов, производственных цехов, торговых и офисных помещений в Каменске-Уральском, ул. Ленина, 95.">
+  <meta property="og:image" content="assets/og-kuof.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <title>Помещение — КУОФ</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="property.css">
@@ -31,7 +41,7 @@
       <a class="property-back" href="index.html#catalog" data-return>Все помещения</a>
       <noscript><p>Включите JavaScript, чтобы открыть карточку и галерею помещения.</p></noscript>
       <div class="property-empty" id="property-empty" hidden>
-        <h1>Карточка не найдена</h1>
+        <h2 class="property-empty-title">Карточка не найдена</h2>
         <p>Выберите помещение в каталоге.</p>
       </div>
 
@@ -42,22 +52,31 @@
             <h1 id="property-title"></h1>
             <p class="property-location"><span class="icon icon-pin" aria-hidden="true"></span> Каменск-Уральский, ул. Ленина, 95</p>
             <dl class="property-facts">
-              <div><dt>Тип помещения</dt><dd id="property-type"></dd></div>
-              <div><dt>Площадь и ставка</dt><dd>Уточняются по телефону</dd></div>
+              <div><dt>Назначение</dt><dd id="property-type"></dd></div>
+              <div><dt>Площадь</dt><dd id="property-area"></dd></div>
+              <div><dt>Ставка и условия</dt><dd id="property-rate">Уточняются по телефону</dd></div>
             </dl>
-            <a class="button button-primary" href="tel:+79122850046"><span class="icon icon-phone" aria-hidden="true"></span>Договориться о просмотре</a>
+            <div class="property-cta-row">
+              <a class="button button-primary" href="tel:+79122850046"><span class="icon icon-phone" aria-hidden="true"></span>Договориться о просмотре</a>
+              <button class="button button-outline property-copy" type="button" data-copy-phone="+7 912 285 00 46" aria-label="Скопировать номер телефона">
+                <span class="icon icon-copy" aria-hidden="true"></span>
+                <span data-copy-label>Скопировать номер</span>
+              </button>
+            </div>
+            <p class="property-cta-note">Покажем помещение, подъезд и планировку на месте — звоните +7 912 285 00 46.</p>
+            <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
           </header>
 
           <section class="gallery" aria-labelledby="gallery-title" data-gallery>
             <h2 class="sr-only" id="gallery-title">Галерея помещения</h2>
             <figure>
-              <div class="gallery-stage" data-swipe>
+              <div class="gallery-stage" data-swipe data-stage-expand title="Открыть на весь экран">
                 <img data-gallery-image width="1200" height="800" alt="" draggable="false">
               </div>
               <figcaption class="gallery-bar">
                 <div class="gallery-label">
                   <span data-gallery-caption></span>
-                  <span class="gallery-kind">Схема для предпросмотра</span>
+                  <span class="gallery-kind" data-gallery-kind>Фотография помещения</span>
                 </div>
                 <div class="gallery-controls">
                   <button class="gallery-arrow" type="button" data-step="-1" aria-label="Предыдущий кадр"><span class="chevron" aria-hidden="true"></span></button>
@@ -67,7 +86,7 @@
                 </div>
               </figcaption>
             </figure>
-            <div class="gallery-thumbs" data-gallery-thumbs aria-label="Ракурсы" role="group"></div>
+            <div class="gallery-thumbs" data-gallery-thumbs aria-label="Фотографии и планировка" role="group"></div>
           </section>
         </div>
 
@@ -82,14 +101,34 @@
           </section>
           <section aria-labelledby="terms-title">
             <h2 id="terms-title">Условия аренды</h2>
-            <p>Уточните стоимость, срок аренды и наличие подходящих помещений по телефону.</p>
+            <p id="property-terms">Уточните стоимость, срок аренды и наличие подходящих помещений по телефону.</p>
           </section>
           <section aria-labelledby="logistics-title">
             <h2 id="logistics-title">Заезд и логистика</h2>
             <p id="property-logistics"></p>
-            <a class="property-text-link" href="index.html#site">Общие условия на территории</a>
+            <div class="property-links">
+              <a class="property-text-link" href="index.html#site">Общие условия на территории</a>
+              <a class="property-text-link" href="https://yandex.ru/maps/?text=%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA-%D0%A3%D1%80%D0%B0%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9%2C%20%D1%83%D0%BB.%20%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0%2C%2095" target="_blank" rel="noopener noreferrer">Открыть на Яндекс Картах</a>
+            </div>
           </section>
         </div>
+
+        <section class="property-related" id="property-related" aria-labelledby="related-title" hidden>
+          <div class="property-related__head">
+            <h2 id="related-title">Другие помещения в разделе</h2>
+            <div class="property-related__actions">
+              <a class="property-text-link" href="index.html#catalog" data-return-all>Весь раздел</a>
+              <div class="related-controls" data-related-controls hidden aria-label="Прокрутка других помещений" role="group">
+                <button class="related-arrow" type="button" data-related-step="-1" aria-label="Предыдущее помещение"><span class="chevron" aria-hidden="true"></span></button>
+                <button class="related-arrow" type="button" data-related-step="1" aria-label="Следующее помещение"><span class="chevron" aria-hidden="true"></span></button>
+              </div>
+            </div>
+          </div>
+          <div class="property-related__track" id="property-related-grid" tabindex="0"></div>
+          <div class="related-progress" data-related-progress hidden aria-hidden="true">
+            <span class="related-progress__thumb" data-related-thumb></span>
+          </div>
+        </section>
       </article>
     </div>
   </main>
@@ -115,7 +154,7 @@
         <figcaption class="gallery-bar">
           <div class="gallery-label">
             <span data-gallery-caption></span>
-            <span class="gallery-kind">Схема для предпросмотра</span>
+            <span class="gallery-kind" data-gallery-kind>Фотография помещения</span>
           </div>
           <div class="gallery-controls">
             <button class="gallery-arrow" type="button" data-step="-1" aria-label="Предыдущий кадр"><span class="chevron" aria-hidden="true"></span></button>

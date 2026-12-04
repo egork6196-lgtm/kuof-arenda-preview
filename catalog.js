@@ -8,7 +8,7 @@ function typeHeroCopy() {
 
   const lines = document.querySelectorAll('[data-type-line]');
   const originals = [];
-  let delay = 100;
+  let delay = 60;
 
   function revealAt(element) {
     element.classList.add('hero-type');
@@ -16,6 +16,7 @@ function typeHeroCopy() {
   }
 
   for (const line of lines) {
+    const step = Number(line.dataset.typeLine) || 20;
     const visual = document.createElement('span');
     visual.setAttribute('aria-hidden', 'true');
     visual.append(...Array.from(line.childNodes, node => node.cloneNode(true)));
@@ -28,7 +29,7 @@ function typeHeroCopy() {
           glyph.textContent = character;
           revealAt(glyph);
           characters.append(glyph);
-          delay += 38;
+          delay += step;
         }
         node.replaceWith(characters);
       }
@@ -39,14 +40,14 @@ function typeHeroCopy() {
     original.append(...line.childNodes);
     line.append(original, visual);
     originals.push({ line, original });
-    delay += 130;
+    delay += 80;
   }
 
   window.setTimeout(() => {
     for (const { line, original } of originals) {
       line.replaceChildren(...original.childNodes);
     }
-  }, delay);
+  }, delay + 100);
 }
 
 typeHeroCopy();
@@ -54,11 +55,19 @@ typeHeroCopy();
 const categorySelect = document.querySelector('[data-category-select]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+const categoryNotes = {
+  industrial: 'От 62 до 776,3 м² · Грузовые ворота, лифты, высота до 3,42 м и обмерные планы',
+  retail: '1-й этаж, отдельный вход с ул. Ленина через крыльцо · Охранная и пожарная сигнализация',
+  office: 'Корпус 4, 2-й этаж · Кабинеты от 10,3 до 30,1 м² · Ставка 428 ₽/м² + общая зона 350 ₽/м²',
+};
+
 if (categorySelect) {
   const panels = Array.from(document.querySelectorAll('[data-category-panel]'));
   const categories = Array.from(categorySelect.querySelectorAll('input[name="category"]'));
   const controls = document.querySelector('.listing-controls');
   const buttons = Array.from(controls.querySelectorAll('[data-listing-step]'));
+  const thumb = controls.querySelector('[data-listing-thumb]');
+  const categoryNote = document.querySelector('[data-category-note]');
   let activePanel;
   let slide;
 
@@ -71,6 +80,10 @@ if (categorySelect) {
       if (!panel.hidden) activePanel = panel;
     }
 
+    if (categoryNote && categoryNotes[selected.value]) {
+      categoryNote.textContent = categoryNotes[selected.value];
+    }
+
     for (const button of buttons) {
       button.setAttribute('aria-controls', activePanel.id);
     }
@@ -79,18 +92,35 @@ if (categorySelect) {
 
   function carouselPosition() {
     const [first, second] = activePanel.children;
-    const stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const stride = second
+      ? Math.max(1, second.getBoundingClientRect().left - first.getBoundingClientRect().left)
+      : Math.max(1, activePanel.clientWidth);
     const total = activePanel.childElementCount;
-    const visible = Math.round(activePanel.clientWidth / stride);
+    const visible = Math.max(1, Math.floor((activePanel.clientWidth + 8) / stride));
     const lastStart = Math.max(0, total - visible);
-    const index = slide?.index ?? Math.max(0, Math.min(lastStart, Math.round(activePanel.scrollLeft / stride)));
-    return { stride, lastStart, index };
+    const maxScroll = Math.max(0, activePanel.scrollWidth - activePanel.clientWidth);
+    const index = slide?.index ?? (
+      maxScroll <= 1
+        ? 0
+        : Math.max(0, Math.min(lastStart, Math.round(activePanel.scrollLeft / stride)))
+    );
+    return { stride, total, visible, lastStart, maxScroll, index };
   }
 
   function syncControls() {
-    const { index, lastStart } = carouselPosition();
+    const { index, total, visible, lastStart, maxScroll } = carouselPosition();
+    controls.hidden = maxScroll <= 2;
     buttons[0].setAttribute('aria-disabled', index === 0);
-    buttons[1].setAttribute('aria-disabled', index === lastStart);
+    buttons[1].setAttribute('aria-disabled', index >= lastStart);
+
+    if (thumb && maxScroll > 2) {
+      const thumbRatio = Math.min(1, visible / Math.max(1, total));
+      const scrollRatio = Math.min(1, Math.max(0, activePanel.scrollLeft / maxScroll));
+      const thumbPercent = thumbRatio * 100;
+      const travel = (100 - thumbPercent) / Math.max(thumbPercent, 1) * 100;
+      thumb.style.width = `${thumbPercent}%`;
+      thumb.style.transform = `translateX(${scrollRatio * travel}%)`;
+    }
   }
 
   function stopSlide() {
@@ -101,13 +131,13 @@ if (categorySelect) {
   }
 
   function advanceCarousel(step) {
-    const { index, stride, lastStart } = carouselPosition();
+    const { index, stride, lastStart, maxScroll } = carouselPosition();
     const destination = Math.max(0, Math.min(lastStart, index + step));
     if (destination === index) return;
 
     const panel = activePanel;
     const from = panel.scrollLeft;
-    const to = Math.min(destination * stride, panel.scrollWidth - panel.clientWidth);
+    const to = Math.min(destination * stride, maxScroll);
     stopSlide();
 
     if (reducedMotion.matches || Math.abs(to - from) < 1) {
@@ -116,7 +146,7 @@ if (categorySelect) {
       return;
     }
 
-    const duration = Math.min(520, 350 + Math.abs(to - from) * .23);
+    const duration = Math.min(560, 380 + Math.abs(to - from) * .25);
     const animation = { panel, index: destination, frame: 0 };
     let start;
     slide = animation;
@@ -128,6 +158,7 @@ if (categorySelect) {
       const time = Math.min((timestamp - start) / duration, 1);
       const progress = time * time * (3 - 2 * time);
       panel.scrollLeft = from + (to - from) * progress;
+      if (thumb) syncControls();
       if (time < 1) {
         animation.frame = requestAnimationFrame(move);
       } else {
@@ -140,7 +171,9 @@ if (categorySelect) {
   }
 
   function showCategoryFromHash() {
-    const category = categories.find(input => `#${input.value}` === window.location.hash);
+    const hash = window.location.hash;
+    const mapped = (hash === '#storage' || hash === '#production') ? '#industrial' : hash;
+    const category = categories.find(input => `#${input.value}` === mapped);
 
     if (category) {
       showCategory(category);
@@ -153,7 +186,6 @@ if (categorySelect) {
   if (initialCategory) {
     showCategory(initialCategory);
     categorySelect.hidden = false;
-    controls.hidden = false;
     showCategoryFromHash();
 
     for (const button of buttons) {
@@ -195,51 +227,43 @@ if (categorySelect) {
   }
 }
 
-for (const toggle of document.querySelectorAll('.listing-card__toggle')) {
+// Touch / coarse-pointer summary toggle (desktop hover handled purely by CSS)
+const cardToggles = Array.from(document.querySelectorAll('.listing-card__toggle'));
+for (const toggle of cardToggles) {
   const card = toggle.closest('.listing-card');
-  let hover = false;
-  let pinned = false;
-  const render = () => toggle.setAttribute('aria-expanded', hover || pinned);
-
   toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    pinned = toggle.getAttribute('aria-expanded') === 'false';
-    hover = false;
-    render();
+
+  toggle.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    const willOpen = toggle.getAttribute('aria-expanded') !== 'true';
+    for (const other of cardToggles) {
+      if (other !== toggle) other.setAttribute('aria-expanded', 'false');
+    }
+    toggle.setAttribute('aria-expanded', String(willOpen));
   });
-  card.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse') return;
-    hover = true;
-    render();
-  });
-  card.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'mouse') return;
-    hover = false;
-    render();
-  });
+
   card.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    pinned = false;
-    hover = false;
-    render();
+    if (event.key === 'Escape') {
+      toggle.setAttribute('aria-expanded', 'false');
+    }
   });
 }
 
+// Staggered card reveal ("лесенкой") on first scroll into catalog
 const catalog = document.querySelector('.catalog');
 
 if (catalog && !reducedMotion.matches && 'IntersectionObserver' in window) {
   let revealingPanel;
   const observer = new IntersectionObserver(entries => {
     const visible = entries.find(entry => entry.isIntersecting && !entry.target.hidden);
-    if (!visible) {
-      return;
-    }
+    if (!visible) return;
 
     observer.disconnect();
     catalog.classList.remove('is-awaiting-reveal');
     revealingPanel = visible.target;
     revealingPanel.classList.add('is-revealing');
-  }, { rootMargin: '0px 0px -100px 0px' });
+  }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
 
   function finishReveal() {
     observer.disconnect();
@@ -249,9 +273,7 @@ if (catalog && !reducedMotion.matches && 'IntersectionObserver' in window) {
   }
 
   function finishIfPanelChanged() {
-    if (revealingPanel?.hidden) {
-      finishReveal();
-    }
+    if (revealingPanel?.hidden) finishReveal();
   }
 
   catalog.classList.add('is-awaiting-reveal');
@@ -264,9 +286,7 @@ if (catalog && !reducedMotion.matches && 'IntersectionObserver' in window) {
   reducedMotion.addEventListener('change', finishReveal, { once: true });
 
   catalog.addEventListener('focusin', event => {
-    if (event.target.closest('.listing-card')) {
-      finishReveal();
-    }
+    if (event.target.closest('.listing-card')) finishReveal();
   });
 
   catalog.addEventListener('animationend', event => {
@@ -274,5 +294,40 @@ if (catalog && !reducedMotion.matches && 'IntersectionObserver' in window) {
         event.target === revealingPanel.lastElementChild) {
       finishReveal();
     }
+  });
+}
+
+// One-click phone copy in contacts
+const copyBtn = document.querySelector('[data-copy-phone]');
+if (copyBtn) {
+  const label = copyBtn.querySelector('[data-copy-label]');
+  const status = document.querySelector('[data-copy-status]');
+  let timer;
+
+  copyBtn.addEventListener('click', async () => {
+    const phone = copyBtn.dataset.copyPhone || '+7 912 285 00 46';
+    try {
+      await navigator.clipboard.writeText(phone);
+    } catch {
+      const tmp = document.createElement('textarea');
+      tmp.value = phone;
+      tmp.setAttribute('readonly', '');
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.append(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      tmp.remove();
+    }
+
+    copyBtn.classList.add('is-copied');
+    if (label) label.textContent = 'Скопировано';
+    if (status) status.textContent = `Номер ${phone} скопирован`;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      copyBtn.classList.remove('is-copied');
+      if (label) label.textContent = 'Скопировать';
+      if (status) status.textContent = '';
+    }, 2200);
   });
 }
