@@ -285,6 +285,8 @@ function showProperty(currentId, property) {
   setupGallery(property.views);
   renderRelated(currentId, property.category, category.name);
   setupCopyPhone();
+  setupShareProperty(property);
+  initPropertyHeaderProgress();
   document.getElementById('property').hidden = false;
 }
 
@@ -534,7 +536,14 @@ function setupGallery(views) {
   const lightbox = document.querySelector('[data-lightbox]');
   const expand = gallery.querySelector('[data-gallery-expand]');
   const stageExpand = gallery.querySelector('[data-stage-expand]');
+  const modeSwitch = gallery.querySelector('[data-gallery-mode-switch]');
+  const modePhotoBtn = modeSwitch?.querySelector('[data-gallery-mode="photo"]');
+  const modePlanBtn = modeSwitch?.querySelector('[data-gallery-mode="plan"]');
   const thumbStrip = gallery.querySelector('[data-gallery-thumbs]');
+  const lightboxStage = lightbox.querySelector('.lightbox-stage');
+  const lightboxImg = lightbox.querySelector('[data-gallery-image]');
+  const zoomBtn = lightbox.querySelector('[data-lightbox-zoom]');
+  const zoomLabel = lightbox.querySelector('[data-lightbox-zoom-label]');
   const surfaces = [gallery, lightbox].map(container => ({
     image: container.querySelector('[data-gallery-image]'),
     caption: container.querySelector('[data-gallery-caption]'),
@@ -548,6 +557,109 @@ function setupGallery(views) {
     for (const btn of document.querySelectorAll('[data-step], [data-gallery-count]')) {
       btn.hidden = true;
     }
+  }
+
+  // Detect floor plan & photo indices for quick "Фото / Планировка" toggle
+  const planIndex = views.findIndex(([, , kind]) => kind === 'Планировка');
+  const firstPhotoIndex = views.findIndex(([, , kind]) => kind !== 'Планировка');
+  const hasBothModes = planIndex !== -1 && firstPhotoIndex !== -1;
+  let lastPhotoIndex = firstPhotoIndex !== -1 ? firstPhotoIndex : 0;
+
+  if (modeSwitch && hasBothModes) {
+    modeSwitch.hidden = false;
+    modeSwitch.addEventListener('click', event => event.stopPropagation());
+    modePhotoBtn?.addEventListener('click', event => {
+      event.stopPropagation();
+      showFrame(lastPhotoIndex);
+    });
+    modePlanBtn?.addEventListener('click', event => {
+      event.stopPropagation();
+      showFrame(planIndex);
+    });
+  }
+
+  // Lightbox ×2 zoom & pan state
+  let zoomed = false;
+  let panX = 0;
+  let panY = 0;
+  let dragState = null;
+  let justDraggedAt = 0;
+
+  function applyZoomTransform() {
+    if (!lightboxImg) return;
+    if (!zoomed) {
+      lightboxImg.style.transform = '';
+      lightboxStage?.classList.remove('is-zoomed', 'is-dragging');
+    } else {
+      lightboxImg.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(2)`;
+      lightboxStage?.classList.add('is-zoomed');
+    }
+    if (zoomBtn) zoomBtn.setAttribute('aria-pressed', String(zoomed));
+    if (zoomLabel) zoomLabel.textContent = zoomed ? 'Сбросить ×1' : 'Увеличить ×2';
+  }
+
+  function setZoom(nextZoomed) {
+    zoomed = Boolean(nextZoomed);
+    if (!zoomed) {
+      panX = 0;
+      panY = 0;
+    }
+    applyZoomTransform();
+  }
+
+  function clampPan(nextX, nextY) {
+    const rect = lightboxStage?.getBoundingClientRect();
+    const maxX = rect ? rect.width * 0.48 : 360;
+    const maxY = rect ? rect.height * 0.48 : 260;
+    return [
+      Math.max(-maxX, Math.min(maxX, nextX)),
+      Math.max(-maxY, Math.min(maxY, nextY)),
+    ];
+  }
+
+  if (zoomBtn) {
+    zoomBtn.addEventListener('click', () => setZoom(!zoomed));
+  }
+
+  if (lightboxStage) {
+    lightboxStage.addEventListener('pointerdown', event => {
+      if (!zoomed || !event.isPrimary) return;
+      event.preventDefault();
+      dragState = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        baseX: panX,
+        baseY: panY,
+        moved: false,
+      };
+      lightboxStage.setPointerCapture(event.pointerId);
+      lightboxStage.classList.add('is-dragging');
+    });
+
+    lightboxStage.addEventListener('pointermove', event => {
+      if (!dragState || event.pointerId !== dragState.id) return;
+      const dx = event.clientX - dragState.startX;
+      const dy = event.clientY - dragState.startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragState.moved = true;
+      [panX, panY] = clampPan(dragState.baseX + dx, dragState.baseY + dy);
+      applyZoomTransform();
+    });
+
+    const endDrag = event => {
+      if (!dragState || event.pointerId !== dragState.id) return;
+      if (dragState.moved) justDraggedAt = Date.now();
+      dragState = null;
+      lightboxStage.classList.remove('is-dragging');
+    };
+    lightboxStage.addEventListener('pointerup', endDrag);
+    lightboxStage.addEventListener('pointercancel', endDrag);
+    lightboxStage.addEventListener('lostpointercapture', endDrag);
+
+    lightboxStage.addEventListener('click', () => {
+      if (Date.now() - justDraggedAt < 200 || Date.now() - lastSwipeAt < 250) return;
+      setZoom(!zoomed);
+    });
   }
 
   const thumbnails = views.map(([src, caption], index) => {
@@ -583,32 +695,46 @@ function setupGallery(views) {
       }
     });
     if (!isSingle) {
-      enableSwipe(container.querySelector('[data-swipe]'), step => {
-        lastSwipeAt = Date.now();
-        showFrame(current + step);
-      });
+      enableSwipe(
+        container.querySelector('[data-swipe]'),
+        step => {
+          lastSwipeAt = Date.now();
+          showFrame(current + step);
+        },
+        () => container === lightbox && zoomed
+      );
     }
   }
 
   if (typeof lightbox.showModal === 'function') {
     const openLightbox = () => {
       if (Date.now() - lastSwipeAt < 250) return;
+      setZoom(false);
       lightbox.showModal();
     };
     expand.addEventListener('click', openLightbox);
-    stageExpand?.addEventListener('click', openLightbox);
+    stageExpand?.addEventListener('click', event => {
+      if (event.target.closest('[data-gallery-mode-switch]')) return;
+      openLightbox();
+    });
     lightbox.querySelector('[data-lightbox-close]').addEventListener('click', () => lightbox.close());
     lightbox.addEventListener('click', event => {
       if (event.target === lightbox) lightbox.close();
     });
-    lightbox.addEventListener('close', () => expand.focus({ preventScroll: true }));
+    lightbox.addEventListener('close', () => {
+      setZoom(false);
+      expand.focus({ preventScroll: true });
+    });
   } else {
     expand.hidden = true;
   }
 
   function showFrame(index) {
     current = (index + views.length) % views.length;
+    setZoom(false);
     const [src, caption, kind] = views[current];
+    const isPlan = kind === 'Планировка';
+    if (!isPlan) lastPhotoIndex = current;
     for (const surface of surfaces) {
       surface.image.src = src;
       surface.image.alt = caption;
@@ -616,10 +742,30 @@ function setupGallery(views) {
       if (surface.kind) surface.kind.textContent = kind || 'Фотография помещения';
       surface.count.textContent = `${current + 1} / ${views.length}`;
     }
+    if (hasBothModes) {
+      modePhotoBtn?.setAttribute('aria-pressed', String(!isPlan));
+      modePlanBtn?.setAttribute('aria-pressed', String(isPlan));
+    }
     for (const [position, button] of thumbnails.entries()) {
       if (position === current) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     }
+  }
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const tmp = document.createElement('textarea');
+    tmp.value = text;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.opacity = '0';
+    document.body.append(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    tmp.remove();
   }
 }
 
@@ -632,36 +778,87 @@ function setupCopyPhone() {
 
   copyBtn.addEventListener('click', async () => {
     const phone = copyBtn.dataset.copyPhone || '+7 912 285 00 46';
-    try {
-      await navigator.clipboard.writeText(phone);
-    } catch {
-      const tmp = document.createElement('textarea');
-      tmp.value = phone;
-      tmp.setAttribute('readonly', '');
-      tmp.style.position = 'fixed';
-      tmp.style.opacity = '0';
-      document.body.append(tmp);
-      tmp.select();
-      document.execCommand('copy');
-      tmp.remove();
-    }
+    await copyText(phone);
 
     copyBtn.classList.add('is-copied');
-    if (label) label.textContent = 'Номер скопирован';
+    if (label) label.textContent = 'Скопировано';
     if (status) status.textContent = `Номер ${phone} скопирован`;
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       copyBtn.classList.remove('is-copied');
-      if (label) label.textContent = 'Скопировать номер';
+      if (label) label.textContent = 'Номер';
       if (status) status.textContent = '';
     }, 2200);
   });
 }
 
-function enableSwipe(stage, move) {
+function setupShareProperty(property) {
+  const shareBtn = document.querySelector('[data-share-property]');
+  if (!shareBtn) return;
+  const label = shareBtn.querySelector('[data-share-label]');
+  const status = document.querySelector('[data-copy-status]');
+  let timer;
+
+  shareBtn.addEventListener('click', async () => {
+    const url = window.location.href;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (isTouch && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${property.title} — КУОФ`,
+          text: `${property.title}, ул. Ленина, 95`,
+          url,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+
+    await copyText(url);
+    shareBtn.classList.add('is-copied');
+    if (label) label.textContent = 'Скопировано';
+    if (status) status.textContent = 'Ссылка на помещение скопирована';
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      shareBtn.classList.remove('is-copied');
+      if (label) label.textContent = 'Поделиться';
+      if (status) status.textContent = '';
+    }, 2200);
+  });
+}
+
+function initPropertyHeaderProgress() {
+  const header = document.querySelector('[data-site-header]');
+  const progressBar = document.querySelector('[data-header-progress]');
+  if (!header && !progressBar) return;
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+    const scrollY = window.scrollY || window.pageYOffset;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+    if (header) header.classList.toggle('is-scrolled', scrollY > 12);
+    if (progressBar) progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  }
+
+  function requestTick() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }
+
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', requestTick, { passive: true });
+  update();
+}
+
+function enableSwipe(stage, move, isBlocked = () => false) {
   let start;
   stage.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.pointerType === 'mouse') return;
+    if (isBlocked() || !event.isPrimary || event.pointerType === 'mouse') return;
     start = { id: event.pointerId, x: event.clientX, y: event.clientY };
     stage.setPointerCapture(event.pointerId);
   });
@@ -671,7 +868,7 @@ function enableSwipe(stage, move) {
     const x = event.clientX - start.x;
     const y = event.clientY - start.y;
     start = undefined;
-    if (Math.abs(x) >= 45 && Math.abs(x) > 1.35 * Math.abs(y)) move(x > 0 ? -1 : 1);
+    if (!isBlocked() && Math.abs(x) >= 45 && Math.abs(x) > 1.35 * Math.abs(y)) move(x > 0 ? -1 : 1);
   });
   stage.addEventListener('lostpointercapture', event => {
     if (start?.id === event.pointerId) start = undefined;

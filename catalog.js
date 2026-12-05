@@ -52,7 +52,42 @@ function typeHeroCopy() {
 
 typeHeroCopy();
 
+// Reusable sliding pill helper for segmented controls (category tabs & view switcher)
+function attachSlidingPill(container, itemSelector, getActiveItem, pillClass) {
+  if (!container) return { update: () => {} };
+  const pill = document.createElement('span');
+  pill.className = pillClass;
+  pill.setAttribute('aria-hidden', 'true');
+  container.prepend(pill);
+  container.classList.add('has-pill');
+
+  let initialized = false;
+  function update(instant = false) {
+    const active = getActiveItem();
+    if (!active || container.hidden) return;
+    if (instant) container.classList.remove('is-pill-ready');
+    const left = active.offsetLeft;
+    const top = active.offsetTop;
+    const width = active.offsetWidth;
+    const height = active.offsetHeight;
+    if (!width || !height) return;
+    pill.style.width = `${width}px`;
+    pill.style.height = `${height}px`;
+    pill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    if (!initialized || instant) {
+      initialized = true;
+      requestAnimationFrame(() => container.classList.add('is-pill-ready'));
+    }
+  }
+
+  window.addEventListener('resize', () => update(true), { passive: true });
+  document.fonts?.ready.then(() => update(true));
+  return { update };
+}
+
 const categorySelect = document.querySelector('[data-category-select]');
+const viewSwitch = document.querySelector('[data-view-switch]');
+const availabilityMatrix = document.querySelector('[data-availability-matrix]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const categoryNotes = {
@@ -61,6 +96,9 @@ const categoryNotes = {
   office: 'Корпус 4, 2-й этаж · Кабинеты от 10,3 до 30,1 м² · Ставка 428 ₽/м² + общая зона 350 ₽/м²',
 };
 
+let currentViewMode = 'cards';
+let setMatrixFilterExternal;
+
 if (categorySelect) {
   const panels = Array.from(document.querySelectorAll('[data-category-panel]'));
   const categories = Array.from(categorySelect.querySelectorAll('input[name="category"]'));
@@ -68,6 +106,12 @@ if (categorySelect) {
   const buttons = Array.from(controls.querySelectorAll('[data-listing-step]'));
   const thumb = controls.querySelector('[data-listing-thumb]');
   const categoryNote = document.querySelector('[data-category-note]');
+  const categoryPill = attachSlidingPill(
+    categorySelect,
+    'label',
+    () => categories.find(input => input.checked)?.closest('label'),
+    'category-pill'
+  );
   let activePanel;
   let slide;
 
@@ -76,18 +120,41 @@ if (categorySelect) {
     selected.checked = true;
 
     for (const panel of panels) {
-      panel.hidden = panel.dataset.categoryPanel !== selected.value;
-      if (!panel.hidden) activePanel = panel;
+      panel.hidden = currentViewMode === 'table' || panel.dataset.categoryPanel !== selected.value;
+      if (panel.dataset.categoryPanel === selected.value) activePanel = panel;
     }
 
-    if (categoryNote && categoryNotes[selected.value]) {
+    if (categoryNote && categoryNotes[selected.value] && currentViewMode === 'cards') {
       categoryNote.textContent = categoryNotes[selected.value];
     }
 
     for (const button of buttons) {
       button.setAttribute('aria-controls', activePanel.id);
     }
+    categoryPill.update();
     syncControls();
+  }
+
+  function setViewMode(mode) {
+    currentViewMode = mode === 'table' ? 'table' : 'cards';
+    const isTable = currentViewMode === 'table';
+    if (availabilityMatrix) availabilityMatrix.hidden = !isTable;
+    if (categorySelect) categorySelect.hidden = isTable;
+    if (categoryNote) {
+      categoryNote.textContent = isTable
+        ? 'Все 10 свободных помещений на ул. Ленина, 95 · Наведите на строку для просмотра планировки'
+        : (categoryNotes[activePanel?.dataset.categoryPanel] || categoryNotes.industrial);
+    }
+    for (const panel of panels) {
+      panel.hidden = isTable || panel !== activePanel;
+    }
+    if (isTable) {
+      stopSlide();
+      controls.hidden = true;
+    } else {
+      categoryPill.update(true);
+      syncControls();
+    }
   }
 
   function carouselPosition() {
@@ -184,9 +251,34 @@ if (categorySelect) {
   const initialCategory = categories.find(input => input.checked) ?? categories[0];
 
   if (initialCategory) {
-    showCategory(initialCategory);
     categorySelect.hidden = false;
+    showCategory(initialCategory);
     showCategoryFromHash();
+    categoryPill.update(true);
+
+    if (viewSwitch) {
+      const viewButtons = Array.from(viewSwitch.querySelectorAll('[data-view-mode]'));
+      const viewPill = attachSlidingPill(
+        viewSwitch,
+        '[data-view-mode]',
+        () => viewButtons.find(btn => btn.getAttribute('aria-pressed') === 'true'),
+        'view-switch__pill'
+      );
+      viewSwitch.hidden = false;
+      viewPill.update(true);
+
+      for (const btn of viewButtons) {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.viewMode;
+          if (mode === currentViewMode) return;
+          for (const other of viewButtons) {
+            other.setAttribute('aria-pressed', String(other === btn));
+          }
+          viewPill.update();
+          setViewMode(mode);
+        });
+      }
+    }
 
     for (const button of buttons) {
       button.addEventListener('click', () => advanceCarousel(Number(button.dataset.listingStep)));
@@ -223,7 +315,10 @@ if (categorySelect) {
       stopSlide();
       syncControls();
     });
-    window.addEventListener('pageshow', syncControls);
+    window.addEventListener('pageshow', () => {
+      syncControls();
+      categoryPill.update(true);
+    });
   }
 }
 
@@ -441,3 +536,189 @@ if (copyBtn) {
     }, 2200);
   });
 }
+
+// Availability Matrix: category filtering, area sorting, and desktop hover floor-plan preview
+function initAvailabilityMatrix() {
+  if (!availabilityMatrix) return;
+  const list = availabilityMatrix.querySelector('[data-matrix-list]');
+  const rows = Array.from(list.querySelectorAll('.matrix-row'));
+  const filterButtons = Array.from(availabilityMatrix.querySelectorAll('[data-matrix-filter]'));
+  const sortButton = availabilityMatrix.querySelector('[data-matrix-sort]');
+  const sortLabel = availabilityMatrix.querySelector('[data-matrix-sort-label]');
+  const preview = availabilityMatrix.querySelector('[data-matrix-preview]');
+  const previewImg = preview?.querySelector('img');
+  const previewMeta = preview?.querySelector('[data-matrix-preview-meta]');
+  let activeFilter = 'all';
+  let sortDir = 'desc';
+
+  function applyFilterAndSort() {
+    const sorted = rows.slice().sort((a, b) => {
+      const diff = Number(a.dataset.area || 0) - Number(b.dataset.area || 0);
+      return sortDir === 'desc' ? -diff : diff;
+    });
+    for (const row of sorted) {
+      row.hidden = activeFilter !== 'all' && row.dataset.category !== activeFilter;
+      list.append(row);
+    }
+  }
+
+  for (const btn of filterButtons) {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.matrixFilter || 'all';
+      for (const other of filterButtons) {
+        other.setAttribute('aria-pressed', String(other === btn));
+      }
+      applyFilterAndSort();
+    });
+  }
+
+  if (sortButton) {
+    sortButton.addEventListener('click', () => {
+      sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+      sortButton.dataset.matrixSort = sortDir;
+      if (sortLabel) sortLabel.textContent = sortDir === 'desc' ? 'по убыванию ↓' : 'по возрастанию ↑';
+      applyFilterAndSort();
+    });
+  }
+
+  // Floating floor-plan preview on fine-pointer desktop devices
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (preview && previewImg) {
+    let visible = false;
+
+    function positionPreview(clientX, clientY) {
+      const previewW = 288;
+      const previewH = 226;
+      const pad = 18;
+      let x = clientX + 22;
+      let y = clientY - previewH * 0.55;
+      if (x + previewW + pad > window.innerWidth) x = clientX - previewW - 22;
+      if (x < pad) x = pad;
+      if (y < 96) y = 96;
+      if (y + previewH + pad > window.innerHeight) y = window.innerHeight - previewH - pad;
+      preview.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) scale(1)`;
+    }
+
+    function showPreview(row, event) {
+      if (!finePointer.matches) return;
+      const src = row.dataset.preview;
+      if (!src) return;
+      if (previewImg.getAttribute('src') !== src) previewImg.src = src;
+      if (previewMeta) previewMeta.textContent = row.dataset.previewMeta || '';
+      positionPreview(event.clientX, event.clientY);
+      if (!visible) {
+        visible = true;
+        preview.classList.add('is-visible');
+      }
+    }
+
+    function hidePreview() {
+      if (!visible) return;
+      visible = false;
+      preview.classList.remove('is-visible');
+    }
+
+    for (const row of rows) {
+      row.addEventListener('pointerenter', event => showPreview(row, event));
+      row.addEventListener('pointermove', event => {
+        if (visible && finePointer.matches) positionPreview(event.clientX, event.clientY);
+      }, { passive: true });
+      row.addEventListener('pointerleave', hidePreview);
+    }
+    window.addEventListener('scroll', hidePreview, { passive: true });
+  }
+}
+
+initAvailabilityMatrix();
+
+// Live header: scroll progress hairline, elevated shadow, ScrollSpy, and subtle Hero parallax
+function initLiveHeaderAndParallax() {
+  const header = document.querySelector('[data-site-header]');
+  const progressBar = document.querySelector('[data-header-progress]');
+  const navLinks = Array.from(document.querySelectorAll('[data-nav-section]'));
+  const sections = navLinks
+    .map(link => ({ link, el: document.getElementById(link.dataset.navSection) }))
+    .filter(item => item.el);
+  const hero = document.querySelector('.hero');
+  const heroImage = document.querySelector('.hero-image');
+
+  if (heroImage && !reducedMotion.matches) {
+    heroImage.classList.add('has-parallax');
+  }
+
+  let ticking = false;
+
+  function updateOnScroll() {
+    ticking = false;
+    const scrollY = window.scrollY || window.pageYOffset;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+    if (header) header.classList.toggle('is-scrolled', scrollY > 12);
+    if (progressBar) progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+    // ScrollSpy active nav link
+    if (sections.length) {
+      const probe = scrollY + window.innerHeight * 0.32;
+      let activeId = null;
+      if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+        activeId = sections[sections.length - 1].el.id;
+      } else {
+        for (const item of sections) {
+          if (item.el.offsetTop <= probe) activeId = item.el.id;
+        }
+      }
+      for (const item of sections) {
+        item.link.classList.toggle('is-active', item.el.id === activeId);
+      }
+    }
+
+    // Subtle Hero parallax (GPU translate3d only, disabled on reduced motion)
+    if (hero && heroImage && !reducedMotion.matches) {
+      const heroHeight = hero.offsetHeight || 700;
+      if (scrollY <= heroHeight + 120) {
+        const shift = Math.min(38, scrollY * 0.085);
+        heroImage.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(1.06)`;
+      }
+    }
+  }
+
+  function requestTick() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateOnScroll);
+    }
+  }
+
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', requestTick, { passive: true });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches && heroImage) {
+      heroImage.classList.remove('has-parallax');
+      heroImage.style.transform = '';
+    } else if (heroImage) {
+      heroImage.classList.add('has-parallax');
+      requestTick();
+    }
+  });
+  updateOnScroll();
+}
+
+initLiveHeaderAndParallax();
+
+// Staggered editorial reveal for Territory section
+function initTerritoryReveal() {
+  const siteInfo = document.querySelector('.site-info');
+  if (!siteInfo || reducedMotion.matches || !('IntersectionObserver' in window)) return;
+
+  siteInfo.classList.add('is-awaiting-reveal');
+  const io = new IntersectionObserver(entries => {
+    if (!entries[0]?.isIntersecting) return;
+    io.disconnect();
+    siteInfo.classList.remove('is-awaiting-reveal');
+    siteInfo.classList.add('is-revealing');
+  }, { threshold: 0.14 });
+  io.observe(siteInfo);
+}
+
+initTerritoryReveal();

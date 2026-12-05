@@ -21,19 +21,20 @@
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
-  <header class="site-header">
+  <header class="site-header" data-site-header>
     <div class="wrap header-row">
       <a class="brand" href="#main" aria-label="КУОФ, к началу страницы">
         <img src="assets/logo-dark.png" alt="КУОФ" width="112" height="30">
         <span>Коммерческая<br>недвижимость</span>
       </a>
       <nav class="main-nav" aria-label="Основные разделы">
-        <a href="#catalog">Помещения</a>
-        <a href="#site">Территория</a>
-        <a href="#contacts">Контакты</a>
+        <a href="#catalog" data-nav-section="catalog">Помещения</a>
+        <a href="#site" data-nav-section="site">Территория</a>
+        <a href="#contacts" data-nav-section="contacts">Контакты</a>
       </nav>
       <a class="header-phone" href="tel:+79122850046"><span class="icon icon-phone" aria-hidden="true"></span><span>+7 912 285 00 46</span></a>
     </div>
+    <span class="header-progress" data-header-progress aria-hidden="true"></span>
   </header>
 
   <main id="main">
@@ -79,14 +80,20 @@
         <div class="catalog-heading">
           <div>
             <h2 id="catalog-title">Помещения в аренду</h2>
-            <p>Листайте фотографии прямо в карточках или откройте помещение для подробных параметров.</p>
+            <p>Листайте фотографии прямо в карточках или сравните все 10 площадей в таблице.</p>
           </div>
-          <fieldset class="category-select" data-category-select hidden>
-            <legend class="sr-only">Тип помещения</legend>
-            <label><input type="radio" name="category" value="industrial" checked><span>Склады и производство <em class="category-count">7</em></span></label>
-            <label><input type="radio" name="category" value="retail"><span>Торговые <em class="category-count">2</em></span></label>
-            <label><input type="radio" name="category" value="office"><span>Офисы <em class="category-count">1</em></span></label>
-          </fieldset>
+          <div class="catalog-toolbar">
+            <fieldset class="category-select" data-category-select hidden>
+              <legend class="sr-only">Тип помещения</legend>
+              <label><input type="radio" name="category" value="industrial" checked><span>Склады и производство <em class="category-count">7</em></span></label>
+              <label><input type="radio" name="category" value="retail"><span>Торговые <em class="category-count">2</em></span></label>
+              <label><input type="radio" name="category" value="office"><span>Офисы <em class="category-count">1</em></span></label>
+            </fieldset>
+            <div class="view-switch" data-view-switch role="group" aria-label="Вид каталога" hidden>
+              <button type="button" data-view-mode="cards" aria-pressed="true"><span class="view-icon view-icon--cards" aria-hidden="true"></span><span>Карточки</span></button>
+              <button type="button" data-view-mode="table" aria-pressed="false"><span class="view-icon view-icon--table" aria-hidden="true"></span><span>Таблица <em class="category-count">10</em></span></button>
+            </div>
+          </div>
         </div>
         <p class="catalog-context" data-category-note aria-live="polite">От 62 до 776,3 м² · Грузовые ворота, лифты, высота до 3,42 м и обмерные планы</p>
 
@@ -298,6 +305,104 @@
             <button class="listing-controls__arrow" type="button" data-listing-step="1" aria-label="Следующие помещения"><span aria-hidden="true"></span></button>
           </div>
         </div>
+
+        <section class="availability-matrix" data-availability-matrix aria-label="Сводная таблица всех свободных помещений" hidden>
+          <div class="matrix-bar">
+            <div class="matrix-filters" role="group" aria-label="Фильтр таблицы по категории">
+              <button type="button" data-matrix-filter="all" aria-pressed="true">Все <em class="category-count">10</em></button>
+              <button type="button" data-matrix-filter="industrial" aria-pressed="false">Склады и производство <em class="category-count">7</em></button>
+              <button type="button" data-matrix-filter="retail" aria-pressed="false">Торговые <em class="category-count">2</em></button>
+              <button type="button" data-matrix-filter="office" aria-pressed="false">Офисы <em class="category-count">1</em></button>
+            </div>
+            <button class="matrix-sort" type="button" data-matrix-sort="desc" aria-label="Сортировать по площади">
+              <span>Площадь</span>
+              <span class="matrix-sort__dir" data-matrix-sort-label>по убыванию ↓</span>
+            </button>
+          </div>
+          <div class="matrix-head" aria-hidden="true">
+            <span>Помещение</span>
+            <span>Площадь</span>
+            <span>Расположение</span>
+            <span>Особенности</span>
+            <span></span>
+          </div>
+          <div class="matrix-list" data-matrix-list>
+            <a class="matrix-row" href="property.html?id=prod-776" data-category="industrial" data-area="776.3" data-preview="assets/lots/prod-776-card.webp" data-preview-meta="776,3 м² · 1-й этаж · ворота в ангар">
+              <span class="matrix-row__title"><strong>Склад и производство · 776,3 м²</strong><small>Склады и производство</small></span>
+              <span class="matrix-row__area">776,3 м²</span>
+              <span class="matrix-row__floor">1-й этаж</span>
+              <span class="matrix-row__features">Ворота в ангар с улицы · высота 3,36 м</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+            <a class="matrix-row" href="property.html?id=warehouse-468" data-category="industrial" data-area="468.7" data-preview="assets/lots/warehouse-468-card.webp" data-preview-meta="468,7 м² · 2-й этаж · грузовой лифт">
+              <span class="matrix-row__title"><strong>Склад / производство · 468,7 м²</strong><small>Склады и производство</small></span>
+              <span class="matrix-row__area">468,7 м²</span>
+              <span class="matrix-row__floor">2-й этаж</span>
+              <span class="matrix-row__features">Блоки 388,3 + 80,4 м² · высота 3,42 м · лифт</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+            <a class="matrix-row" href="property.html?id=prod-384" data-category="industrial" data-area="384.6" data-preview="assets/lots/prod-384-card.webp" data-preview-meta="384,6 м² · 3-й этаж · грузовой лифт">
+              <span class="matrix-row__title"><strong>Склад / производство · 384,6 м²</strong><small>Склады и производство</small></span>
+              <span class="matrix-row__area">384,6 м²</span>
+              <span class="matrix-row__floor">3-й этаж</span>
+              <span class="matrix-row__features">Зал 286,8 м² + 3 комнаты · грузовой лифт</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+            <a class="matrix-row" href="property.html?id=warehouse-195" data-category="industrial" data-area="195" data-preview="assets/lots/warehouse-195-card.webp" data-preview-meta="195 м² · корпус 2, 1-й этаж · ворота">
+              <span class="matrix-row__title"><strong>Склад / производство · 195 м²</strong><small>Склады и производство</small></span>
+              <span class="matrix-row__area">195 м²</span>
+              <span class="matrix-row__floor">Корпус 2, 1-й этаж</span>
+              <span class="matrix-row__features">Грузовые ворота · свой санузел и кладовая</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+            <a class="matrix-row" href="property.html?id=prod-175" data-category="industrial" data-area="175" data-preview="assets/lots/prod-175-card.webp" data-preview-meta="175 м² · корпус 2, 2-й этаж · 2 кабинета">
+              <span class="matrix-row__title"><strong>Склад / офис · 175 м²</strong><small>Склады и производство</small></span>
+              <span class="matrix-row__area">175 м²</span>
+              <span class="matrix-row__floor">Корпус 2, 2-й этаж</span>
+              <span class="matrix-row__features">Светлый ремонт · 2 кабинета · свой санузел</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+            <a class="matrix-row" href="property.html?id=warehouse-105" data-category="industrial" data-area="105.2" data-preview="assets/lots/warehouse-105-card.webp" data-preview-meta="105,2 м² · 3-й этаж · высота 3,05 м">
+              <span class="matrix-row__title"><strong>Склад / производство · 105,2 м²</strong><small>Склады и производство</small></span>
+              <span class="matrix-row__area">105,2 м²</span>
+              <span class="matrix-row__floor">3-й этаж</span>
+              <span class="matrix-row__features">Высота 3,05 м · 7,36 × 14,51 м · сигнализация</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+            <a class="matrix-row" href="property.html?id=retail-65" data-category="retail" data-area="65.6" data-preview="assets/lots/retail-65-card.webp" data-preview-meta="65,6 м² · 1-й этаж · вход с ул. Ленина">
+              <span class="matrix-row__title"><strong>Торговое помещение · 65,6 м²</strong><small>Торговые</small></span>
+              <span class="matrix-row__area">65,6 м²</span>
+              <span class="matrix-row__floor">1-й этаж</span>
+              <span class="matrix-row__features">Вход с ул. Ленина через крыльцо · два зала</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+            <a class="matrix-row" href="property.html?id=warehouse-62" data-category="industrial" data-area="62" data-preview="assets/lots/warehouse-62-card.webp" data-preview-meta="62 м² · 2-й этаж · две смежные зоны">
+              <span class="matrix-row__title"><strong>Склад / производство · 62 м²</strong><small>Склады и производство</small></span>
+              <span class="matrix-row__area">62 м²</span>
+              <span class="matrix-row__floor">2-й этаж</span>
+              <span class="matrix-row__features">2 зоны (22,6 + 39,4 м²) · сигнализация</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+            <a class="matrix-row" href="property.html?id=retail-29" data-category="retail" data-area="29.2" data-preview="assets/lots/retail-29-card.webp" data-preview-meta="29,2 м² · 1-й этаж · вход с ул. Ленина">
+              <span class="matrix-row__title"><strong>Торговое помещение · 29,2 м²</strong><small>Торговые</small></span>
+              <span class="matrix-row__area">29,2 м²</span>
+              <span class="matrix-row__floor">1-й этаж</span>
+              <span class="matrix-row__features">Вход с ул. Ленина · собственный санузел</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+            <a class="matrix-row" href="property.html?id=office-k4" data-category="office" data-area="30.1" data-preview="assets/lots/office-k4-card.webp" data-preview-meta="10,3–30,1 м² · корпус 4, 2-й этаж · 428 ₽/м²">
+              <span class="matrix-row__title"><strong>Офисы · 10–30 м²</strong><small>Офисы</small></span>
+              <span class="matrix-row__area">10,3–30,1 м²</span>
+              <span class="matrix-row__floor">Корпус 4, 2-й этаж</span>
+              <span class="matrix-row__features">428 ₽/м² + общая зона 350 ₽/м² · кабинеты с окнами</span>
+              <span class="matrix-row__cta">Открыть <span class="icon icon-up-right" aria-hidden="true"></span></span>
+            </a>
+          </div>
+          <div class="matrix-preview" data-matrix-preview aria-hidden="true">
+            <img src="" alt="" width="280" height="182">
+            <span class="matrix-preview__meta" data-matrix-preview-meta></span>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -312,6 +417,7 @@
             <span class="facility-icon icon icon-entry" aria-hidden="true"></span>
             <span class="feature-index" aria-hidden="true">01</span>
           </div>
+          <p class="feature-metric" aria-hidden="true">4 въезда</p>
           <h3>Заезд и парковка</h3>
           <p>Четыре въезда на территорию и парковка рядом с корпусами.</p>
         </article>
@@ -320,7 +426,8 @@
             <span class="facility-icon icon icon-shield" aria-hidden="true"></span>
             <span class="feature-index" aria-hidden="true">02</span>
           </div>
-          <h3>Охрана 24/7</h3>
+          <p class="feature-metric" aria-hidden="true">24/7</p>
+          <h3>Охрана территории</h3>
           <p>Круглосуточная охрана и видеонаблюдение по периметру.</p>
         </article>
         <article>
@@ -328,6 +435,7 @@
             <span class="facility-icon icon icon-lift" aria-hidden="true"></span>
             <span class="feature-index" aria-hidden="true">03</span>
           </div>
+          <p class="feature-metric" aria-hidden="true">Лифт + кран</p>
           <h3>Подъём грузов</h3>
           <p>Грузовые лифты и кран-балка для перемещения грузов и оборудования.</p>
         </article>
