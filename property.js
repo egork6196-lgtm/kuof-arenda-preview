@@ -369,9 +369,11 @@ function setupRelatedCarousel(section, track) {
   const thumb = section.querySelector('[data-related-thumb]');
   const buttons = Array.from(section.querySelectorAll('[data-related-step]'));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const AUTOPLAY_MS = 4500;
+  const AUTOPLAY_MS = 2200;
+  const FIRST_STEP_MS = 1100;
   let slide;
   let autoTimer;
+  let firstTimer;
   let pausedByHover = false;
   let pausedByFocus = false;
   let isVisibleInView = true;
@@ -430,7 +432,7 @@ function setupRelatedCarousel(section, track) {
       return;
     }
 
-    const duration = Math.min(720, 480 + Math.abs(to - from) * .18);
+    const duration = Math.min(460, 320 + Math.abs(to - from) * .12);
     const animation = { index: clamped, frame: 0 };
     let start;
     slide = animation;
@@ -459,19 +461,31 @@ function setupRelatedCarousel(section, track) {
   }
 
   function stopAutoplay() {
+    if (firstTimer) {
+      window.clearTimeout(firstTimer);
+      firstTimer = undefined;
+    }
     if (autoTimer) {
       window.clearInterval(autoTimer);
       autoTimer = undefined;
     }
   }
 
-  function startAutoplay() {
+  function startAutoplay({ immediate = false } = {}) {
     stopAutoplay();
     const { maxScroll } = metrics();
     if (reducedMotion.matches || maxScroll <= 4 || pausedByHover || pausedByFocus || !isVisibleInView || document.hidden) {
       return;
     }
-    autoTimer = window.setInterval(() => advance(1), AUTOPLAY_MS);
+    if (immediate) {
+      firstTimer = window.setTimeout(() => {
+        firstTimer = undefined;
+        advance(1);
+        autoTimer = window.setInterval(() => advance(1), AUTOPLAY_MS);
+      }, FIRST_STEP_MS);
+    } else {
+      autoTimer = window.setInterval(() => advance(1), AUTOPLAY_MS);
+    }
   }
 
   for (const btn of buttons) {
@@ -485,12 +499,16 @@ function setupRelatedCarousel(section, track) {
     if (!slide) sync();
   }, { passive: true });
 
-  const interrupt = () => {
+  track.addEventListener('pointerdown', () => {
     if (slide) stopSlide();
     stopAutoplay();
-  };
-  track.addEventListener('pointerdown', interrupt, { passive: true });
-  track.addEventListener('wheel', interrupt, { passive: true });
+  }, { passive: true });
+  track.addEventListener('wheel', event => {
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+      if (slide) stopSlide();
+      startAutoplay();
+    }
+  }, { passive: true });
 
   track.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -526,10 +544,11 @@ function setupRelatedCarousel(section, track) {
 
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => {
+      const wasVisible = isVisibleInView;
       isVisibleInView = Boolean(entries[0]?.isIntersecting);
-      if (isVisibleInView) startAutoplay();
+      if (isVisibleInView) startAutoplay({ immediate: !wasVisible });
       else stopAutoplay();
-    }, { threshold: 0.15 });
+    }, { threshold: 0.12 });
     io.observe(section);
   }
 
