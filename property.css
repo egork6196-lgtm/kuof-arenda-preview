@@ -377,7 +377,7 @@
 }
 
 .related-card__media.is-plan {
-  background: #f6f3eb;
+  background: #f8f5ee;
 }
 
 .related-card__area {
@@ -410,7 +410,7 @@
 .related-card__media.is-plan img {
   object-fit: contain;
   object-position: center;
-  background: #f6f3eb;
+  background: #f8f5ee;
 }
 
 .related-card:hover .related-card__media img {
