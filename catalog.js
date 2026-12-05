@@ -227,6 +227,116 @@ if (categorySelect) {
   }
 }
 
+// Smooth in-card media slider (KUOF floor plan + interior photo previews)
+function initCardSliders() {
+  for (const visual of document.querySelectorAll('.listing-card__visual[data-card-slides]')) {
+    const extraSrcs = visual.dataset.cardSlides
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const coverImg = visual.querySelector(':scope > img');
+    if (!coverImg || !extraSrcs.length) continue;
+
+    const card = visual.closest('.listing-card');
+    const cardTitle = card?.querySelector('h3')?.textContent?.trim() || 'Помещение';
+
+    const track = document.createElement('div');
+    track.className = 'card-slider__track';
+
+    const firstSlide = document.createElement('div');
+    firstSlide.className = 'card-slider__slide is-plan';
+    firstSlide.append(coverImg);
+    track.append(firstSlide);
+
+    const extraImgs = extraSrcs.map((src, i) => {
+      const slide = document.createElement('div');
+      slide.className = 'card-slider__slide';
+      const img = document.createElement('img');
+      img.src = src;
+      img.width = 840;
+      img.height = 525;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = `${cardTitle} — фото ${i + 1}`;
+      slide.append(img);
+      track.append(slide);
+      return img;
+    });
+
+    visual.prepend(track);
+
+    const total = 1 + extraImgs.length;
+    let current = 0;
+    let preloaded = false;
+
+    function preloadPhotos() {
+      if (preloaded) return;
+      preloaded = true;
+      for (const img of extraImgs) {
+        img.loading = 'eager';
+      }
+    }
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'card-slider__arrow card-slider__arrow--prev';
+    prevBtn.setAttribute('aria-label', `Предыдущий кадр: ${cardTitle}`);
+    prevBtn.innerHTML = '<span aria-hidden="true"></span>';
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'card-slider__arrow card-slider__arrow--next';
+    nextBtn.setAttribute('aria-label', `Следующий кадр: ${cardTitle}`);
+    nextBtn.innerHTML = '<span aria-hidden="true"></span>';
+
+    const dotsWrap = document.createElement('div');
+    dotsWrap.className = 'card-slider__dots';
+    const dots = Array.from({ length: total }, (_, idx) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'card-slider__dot';
+      dot.setAttribute('aria-label', idx === 0 ? `Планировка: ${cardTitle}` : `Фото ${idx}: ${cardTitle}`);
+      if (idx === 0) dot.setAttribute('aria-current', 'true');
+      dot.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        goTo(idx);
+      });
+      dotsWrap.append(dot);
+      return dot;
+    });
+
+    visual.append(prevBtn, nextBtn, dotsWrap);
+
+    function goTo(index) {
+      preloadPhotos();
+      current = ((index % total) + total) % total;
+      track.style.transform = `translate3d(${-current * 100}%, 0, 0)`;
+      for (let i = 0; i < dots.length; i++) {
+        if (i === current) dots[i].setAttribute('aria-current', 'true');
+        else dots[i].removeAttribute('aria-current');
+      }
+    }
+
+    prevBtn.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      goTo(current - 1);
+    });
+
+    nextBtn.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      goTo(current + 1);
+    });
+
+    card?.addEventListener('pointerenter', preloadPhotos, { once: true, passive: true });
+    card?.addEventListener('focusin', preloadPhotos, { once: true });
+  }
+}
+
+initCardSliders();
+
 // Touch / coarse-pointer summary toggle (desktop hover handled purely by CSS)
 const cardToggles = Array.from(document.querySelectorAll('.listing-card__toggle'));
 for (const toggle of cardToggles) {
