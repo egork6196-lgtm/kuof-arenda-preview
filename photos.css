@@ -4,19 +4,17 @@
   --listing-gap: clamp(18px, 2.2vw, 28px);
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * var(--listing-gap)) / 2.22);
+  grid-auto-columns: calc((100% - var(--listing-gap)) / 2);
   gap: var(--listing-gap);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   padding-top: 6px;
-  padding-right: clamp(24px, 4vw, 60px);
   padding-bottom: 6px;
 }
 
 .listing-grid--single {
-  grid-auto-columns: minmax(0, 760px);
-  padding-right: 0;
+  grid-auto-columns: minmax(0, 720px);
 }
 
 .catalog:has(.listing-controls:not([hidden])) .listing-grid { scrollbar-width: none; }

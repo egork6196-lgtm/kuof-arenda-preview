@@ -434,7 +434,7 @@ if (copyBtn) {
   });
 }
 
-// Live floating header: scroll progress hairline, dark-to-light logo swap, ScrollSpy & Hero parallax
+// Live floating header + 2-stage scroll-choreographed Dark Stage Hero
 function initLiveHeaderAndParallax() {
   const header = document.querySelector('[data-site-header]');
   const progressBar = document.querySelector('[data-header-progress]');
@@ -443,9 +443,31 @@ function initLiveHeaderAndParallax() {
   const sections = navLinks
     .map(link => ({ link, el: document.getElementById(link.dataset.navSection) }))
     .filter(item => item.el);
-  const hero = document.querySelector('.hero');
+  const heroStage = document.querySelector('[data-hero-stage]');
   const heroImage = document.querySelector('.hero-image');
+  const scrollCue = document.querySelector('[data-hero-scroll-cue]');
+  const desktopQuery = window.matchMedia('(min-width: 1021px)');
+  const STAGE_TRAVEL = 340;
   let ticking = false;
+
+  function syncChoreographyMode() {
+    if (!heroStage) return;
+    const enabled = desktopQuery.matches && !reducedMotion.matches;
+    heroStage.classList.toggle('is-choreographed', enabled);
+    if (!enabled) {
+      heroStage.classList.remove('is-revealed');
+      heroStage.style.removeProperty('--hero-p');
+      heroStage.style.removeProperty('--hero-inset-x');
+      heroStage.style.removeProperty('--hero-reveal');
+      heroStage.style.removeProperty('--hero-strip-o');
+      heroStage.style.removeProperty('--hero-cue-o');
+    }
+  }
+
+  function smoothstep(edge0, edge1, x) {
+    const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
 
   function updateOnScroll() {
     ticking = false;
@@ -478,12 +500,30 @@ function initLiveHeaderAndParallax() {
       }
     }
 
-    if (hero && heroImage && !reducedMotion.matches && scrollY > 0) {
-      const heroHeight = hero.offsetHeight || 720;
-      if (scrollY <= heroHeight + 120) {
-        const shift = Math.min(36, scrollY * 0.075);
+    if (heroStage && heroStage.classList.contains('is-choreographed')) {
+      const p = Math.min(1, Math.max(0, scrollY / STAGE_TRAVEL));
+      const reveal = smoothstep(0.08, 0.86, p);
+      const stripOpacity = smoothstep(0.14, 0.82, p);
+      const cueOpacity = 1 - smoothstep(0.0, 0.32, p);
+
+      // Match compressed hero-frame exact width to floating header shell (1360px max) on any monitor width
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const minSideGap = Math.max(12, Math.min(28, vw * 0.02));
+      const targetWidth = Math.min(1360, vw - 2 * minSideGap);
+      const insetX = Math.max(0, ((vw - targetWidth) / 2) * p);
+
+      heroStage.style.setProperty('--hero-p', p.toFixed(4));
+      heroStage.style.setProperty('--hero-inset-x', `${insetX.toFixed(1)}px`);
+      heroStage.style.setProperty('--hero-reveal', reveal.toFixed(4));
+      heroStage.style.setProperty('--hero-strip-o', stripOpacity.toFixed(4));
+      heroStage.style.setProperty('--hero-cue-o', cueOpacity.toFixed(4));
+      heroStage.classList.toggle('is-revealed', p > 0.32);
+
+      if (heroImage && scrollY > 0) {
         heroImage.style.animation = 'none';
-        heroImage.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(1.03)`;
+        const scale = 1.04 - 0.04 * p;
+        const shift = p * 14;
+        heroImage.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
       }
     }
   }
@@ -495,6 +535,19 @@ function initLiveHeaderAndParallax() {
     }
   }
 
+  scrollCue?.addEventListener('click', () => {
+    window.scrollTo({ top: STAGE_TRAVEL, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  });
+
+  syncChoreographyMode();
+  desktopQuery.addEventListener('change', () => {
+    syncChoreographyMode();
+    requestTick();
+  });
+  reducedMotion.addEventListener('change', () => {
+    syncChoreographyMode();
+    requestTick();
+  });
   window.addEventListener('scroll', requestTick, { passive: true });
   window.addEventListener('resize', requestTick, { passive: true });
   updateOnScroll();

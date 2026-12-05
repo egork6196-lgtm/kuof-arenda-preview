@@ -40,51 +40,59 @@
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-media" aria-hidden="true">
-        <img class="hero-image" src="assets/campus-1536.webp" srcset="assets/campus-768.webp 768w, assets/campus-1536.webp 1536w"
-          sizes="100vw" width="1536" height="1024" fetchpriority="high" alt="">
-      </div>
-      <div class="wrap hero-main">
-        <div class="hero-copy">
-          <p class="hero-eyebrow hero-fade-in" style="--fade-delay: 40ms"><span class="icon icon-pin" aria-hidden="true"></span> Каменск-Уральский, ул. Ленина, 95</p>
-          <h1 id="hero-title">
-            <span class="hero-mask-line"><span style="--line-delay: 80ms">Аренда помещений</span></span>
-            <span class="hero-mask-line"><span style="--line-delay: 190ms">для&nbsp;бизнеса</span></span>
-          </h1>
-          <p class="hero-description hero-fade-in" style="--fade-delay: 300ms">Склады, производственные цеха, торговые площади с входом с ул. Ленина и офисы в центре старой части города.</p>
-          <div class="hero-actions hero-fade-in" style="--fade-delay: 380ms">
-            <a class="button button-primary" href="#catalog">Смотреть помещения <span class="icon icon-down" aria-hidden="true"></span></a>
-            <a class="button button-dark-outline" href="#contacts">Договориться о просмотре</a>
+    <div class="hero-stage" data-hero-stage>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-frame" data-hero-frame>
+          <div class="hero-media" aria-hidden="true">
+            <img class="hero-image" src="assets/campus-1536.webp" srcset="assets/campus-768.webp 768w, assets/campus-1536.webp 1536w"
+              sizes="100vw" width="1536" height="1024" fetchpriority="high" alt="">
+          </div>
+          <div class="wrap hero-main">
+            <div class="hero-copy" data-hero-copy>
+              <p class="hero-eyebrow hero-fade-in" style="--fade-delay: 40ms"><span class="icon icon-pin" aria-hidden="true"></span> Каменск-Уральский, ул. Ленина, 95</p>
+              <h1 id="hero-title">
+                <span class="hero-mask-line"><span style="--line-delay: 80ms">Аренда помещений</span></span>
+                <span class="hero-mask-line"><span style="--line-delay: 190ms">для&nbsp;бизнеса</span></span>
+              </h1>
+              <p class="hero-description hero-fade-in" style="--fade-delay: 300ms">Склады, производственные цеха, торговые площади с входом с ул. Ленина и офисы в центре старой части города.</p>
+              <div class="hero-actions hero-fade-in" style="--fade-delay: 380ms">
+                <a class="button button-primary" href="#catalog">Смотреть помещения <span class="icon icon-down" aria-hidden="true"></span></a>
+                <a class="button button-dark-outline" href="#contacts">Договориться о просмотре</a>
+              </div>
+            </div>
+            <aside class="hero-formats" data-hero-formats aria-label="Быстрый выбор формата">
+              <p class="hero-formats__title">Быстрый переход по форматам</p>
+              <div class="hero-formats__list">
+                <a class="hero-formats__item" href="#industrial" data-jump-category="industrial">
+                  <span><strong>Склады и производство</strong><small>От 62 до 776,3 м² · ворота и лифты</small></span>
+                  <span class="hero-formats__badge">7 <span class="icon icon-up-right" aria-hidden="true"></span></span>
+                </a>
+                <a class="hero-formats__item" href="#retail" data-jump-category="retail">
+                  <span><strong>Торговые помещения</strong><small>29,2 и 65,6 м² · вход с ул. Ленина</small></span>
+                  <span class="hero-formats__badge">2 <span class="icon icon-up-right" aria-hidden="true"></span></span>
+                </a>
+                <a class="hero-formats__item" href="#office" data-jump-category="office">
+                  <span><strong>Офисы в корпусе 4</strong><small>10–30 м² · 428 ₽/м² + общая зона</small></span>
+                  <span class="hero-formats__badge">1 <span class="icon icon-up-right" aria-hidden="true"></span></span>
+                </a>
+              </div>
+            </aside>
+          </div>
+          <button class="hero-scroll-cue" type="button" data-hero-scroll-cue aria-label="Показать сводку площадки">
+            <span>Листайте вниз</span>
+            <span class="icon icon-down" aria-hidden="true"></span>
+          </button>
+          <div class="hero-strip" data-hero-strip>
+            <dl class="wrap hero-stats" aria-label="Ключевые особенности площадки">
+              <div><dt>10 объектов</dt><dd>Склады, торговля и офисы</dd></div>
+              <div><dt>10–776 м²</dt><dd>Обмерные планы и фото</dd></div>
+              <div><dt>4 въезда</dt><dd>Парковка у корпусов</dd></div>
+              <div><dt>24/7 охрана</dt><dd>Лифты и кран-балка</dd></div>
+            </dl>
           </div>
         </div>
-        <aside class="hero-formats hero-fade-in" style="--fade-delay: 440ms" aria-label="Быстрый выбор формата">
-          <p class="hero-formats__title">Быстрый переход по форматам</p>
-          <div class="hero-formats__list">
-            <a class="hero-formats__item" href="#industrial" data-jump-category="industrial">
-              <span><strong>Склады и производство</strong><small>От 62 до 776,3 м² · ворота и лифты</small></span>
-              <span class="hero-formats__badge">7 <span class="icon icon-up-right" aria-hidden="true"></span></span>
-            </a>
-            <a class="hero-formats__item" href="#retail" data-jump-category="retail">
-              <span><strong>Торговые помещения</strong><small>29,2 и 65,6 м² · вход с ул. Ленина</small></span>
-              <span class="hero-formats__badge">2 <span class="icon icon-up-right" aria-hidden="true"></span></span>
-            </a>
-            <a class="hero-formats__item" href="#office" data-jump-category="office">
-              <span><strong>Офисы в корпусе 4</strong><small>10–30 м² · 428 ₽/м² + общая зона</small></span>
-              <span class="hero-formats__badge">1 <span class="icon icon-up-right" aria-hidden="true"></span></span>
-            </a>
-          </div>
-        </aside>
-      </div>
-      <div class="hero-strip">
-        <dl class="wrap hero-stats" aria-label="Ключевые особенности площадки">
-          <div><dt>10 объектов</dt><dd>Склады, торговля и офисы</dd></div>
-          <div><dt>10–776 м²</dt><dd>Обмерные планы и фото</dd></div>
-          <div><dt>4 въезда</dt><dd>Парковка у корпусов</dd></div>
-          <div><dt>24/7 охрана</dt><dd>Лифты и кран-балка</dd></div>
-        </dl>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <section class="catalog" id="catalog" aria-labelledby="catalog-title">
       <div class="wrap">
