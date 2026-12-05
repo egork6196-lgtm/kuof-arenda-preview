@@ -1,0 +1,22 @@
+{
+  "name": "КУОФ — Коммерческая недвижимость",
+  "short_name": "КУОФ",
+  "description": "Аренда складов, производственных цехов, торговых и офисных помещений в Каменске-Уральском, ул. Ленина, 95.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3eb",
+  "theme_color": "#141512",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "assets/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

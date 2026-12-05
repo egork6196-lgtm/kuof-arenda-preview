@@ -247,12 +247,22 @@ if (Object.hasOwn(properties, id)) {
 
 function showProperty(currentId, property) {
   const category = categories[property.category];
-  document.title = `${property.title} — КУОФ`;
+  const pageTitle = `${property.title} — КУОФ`;
+  const pageDesc = `${property.title} (${property.type}) в аренду в Каменске-Уральском, ул. Ленина, 95 — КУОФ.`;
+  const pageUrl = `https://egork6196-lgtm.github.io/kuof-arenda-preview/property.html?id=${encodeURIComponent(currentId)}`;
+  document.title = pageTitle;
 
-  const metaDescription = document.querySelector('meta[name="description"]');
-  if (metaDescription) {
-    metaDescription.setAttribute('content', `${property.title} (${property.type}) в аренду в Каменске-Уральском, ул. Ленина, 95 — КУОФ.`);
-  }
+  const setMeta = (selector, attr, value) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  };
+  setMeta('meta[name="description"]', 'content', pageDesc);
+  setMeta('link[rel="canonical"]', 'href', pageUrl);
+  setMeta('meta[property="og:url"]', 'content', pageUrl);
+  setMeta('meta[property="og:title"]', 'content', pageTitle);
+  setMeta('meta[property="og:description"]', 'content', pageDesc);
+  setMeta('meta[name="twitter:title"]', 'content', pageTitle);
+  setMeta('meta[name="twitter:description"]', 'content', pageDesc);
 
   document.getElementById('property-category').textContent = category.name;
   document.getElementById('property-title').textContent = property.title;
