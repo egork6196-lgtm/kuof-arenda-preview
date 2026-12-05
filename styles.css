@@ -434,12 +434,7 @@ p { color: var(--muted); }
   position: relative;
   z-index: 1;
   border-top: 1px solid rgb(246 243 235 / .14);
-  background:
-    linear-gradient(90deg,
-      rgb(215 172 100 / .22) 0%,
-      rgb(215 172 100 / .10) 18%,
-      rgb(215 172 100 / 0) 35%),
-    rgb(16 17 14 / .86);
+  background: rgb(16 17 14 / .82);
 }
 .hero-stats {
   display: grid;
