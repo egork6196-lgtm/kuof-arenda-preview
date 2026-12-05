@@ -870,23 +870,43 @@ function initPropertyHeaderProgress() {
   const progressBar = document.querySelector('[data-header-progress]');
   const logoImg = header?.querySelector('.brand img[data-logo-light]');
   if (!header && !progressBar) return;
+  if (logoImg?.dataset.logoLight) {
+    const preloadLight = new Image();
+    preloadLight.src = logoImg.dataset.logoLight;
+  }
+
   let ticking = false;
+  let maxScroll = 1;
+  let lastIsScrolled = null;
+  let lastRatio = -1;
+
+  function measure() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    lastRatio = -1;
+  }
 
   function update() {
     ticking = false;
     const scrollY = window.scrollY || window.pageYOffset;
     const isScrolled = scrollY > 12;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
-    if (header) header.classList.toggle('is-scrolled', isScrolled);
-    if (logoImg) {
-      // Inverted header on property page: dark logo at top (light header) -> white logo on scroll (dark floating header)
-      const targetSrc = isScrolled ? logoImg.dataset.logoLight : logoImg.dataset.logoDark;
-      if (targetSrc && logoImg.getAttribute('src') !== targetSrc) {
-        logoImg.setAttribute('src', targetSrc);
+
+    if (isScrolled !== lastIsScrolled) {
+      lastIsScrolled = isScrolled;
+      if (header) header.classList.toggle('is-scrolled', isScrolled);
+      if (logoImg) {
+        // Inverted header on property page: dark logo at top (light header) -> white logo on scroll (dark floating header)
+        const targetSrc = isScrolled ? logoImg.dataset.logoLight : logoImg.dataset.logoDark;
+        if (targetSrc && logoImg.getAttribute('src') !== targetSrc) {
+          logoImg.setAttribute('src', targetSrc);
+        }
       }
     }
-    if (progressBar) progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+    const ratio = Math.round(Math.min(1, Math.max(0, scrollY / maxScroll)) * 2000) / 2000;
+    if (progressBar && ratio !== lastRatio) {
+      lastRatio = ratio;
+      progressBar.style.transform = `scaleX(${ratio})`;
+    }
   }
 
   function requestTick() {
@@ -896,8 +916,14 @@ function initPropertyHeaderProgress() {
     }
   }
 
+  let resizeTimer = 0;
   window.addEventListener('scroll', requestTick, { passive: true });
-  window.addEventListener('resize', requestTick, { passive: true });
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => { measure(); requestTick(); }, 80);
+  }, { passive: true });
+  window.addEventListener('load', () => { measure(); requestTick(); }, { once: true });
+  measure();
   update();
 }
 

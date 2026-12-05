@@ -463,14 +463,14 @@ if (copyBtn) {
   });
 }
 
-// Live floating header + 2-stage scroll-choreographed Dark Stage Hero
+// Live floating header + 2-stage GPU-composited Dark Stage Hero (zero layout reads during scroll)
 function initLiveHeaderAndParallax() {
   const header = document.querySelector('[data-site-header]');
   const progressBar = document.querySelector('[data-header-progress]');
   const logoImg = header?.querySelector('.brand img[data-logo-light]');
   const navLinks = Array.from(document.querySelectorAll('[data-nav-section]'));
   const sections = navLinks
-    .map(link => ({ link, el: document.getElementById(link.dataset.navSection) }))
+    .map(link => ({ link, el: document.getElementById(link.dataset.navSection), top: 0 }))
     .filter(item => item.el);
   const heroStage = document.querySelector('[data-hero-stage]');
   const heroImage = document.querySelector('.hero-image');
@@ -479,18 +479,59 @@ function initLiveHeaderAndParallax() {
   const STAGE_TRAVEL = 340;
   let ticking = false;
 
+  // Pre-decode dark logo so swapping at scrollY > 12 never hitches
+  if (logoImg?.dataset.logoDark) {
+    const preloadDark = new Image();
+    preloadDark.src = logoImg.dataset.logoDark;
+  }
+
+  // Cached layout measurements (updated ONLY on load, resize, and category switch — never during scroll)
+  let maxScroll = 1;
+  let viewHeight = window.innerHeight || 900;
+  let maxInsetX = 24;
+  let isChoreographed = false;
+
+  // Dirty-check state to eliminate redundant DOM/style writes every frame
+  let lastIsScrolled = null;
+  let lastActiveId = undefined;
+  let lastHeroP = -1;
+  let lastRatio = -1;
+
+  function measureLayout() {
+    const doc = document.documentElement;
+    viewHeight = window.innerHeight || 900;
+    const vw = doc.clientWidth || window.innerWidth;
+    maxScroll = Math.max(1, doc.scrollHeight - viewHeight);
+    const minSideGap = Math.max(12, Math.min(28, vw * 0.02));
+    const targetWidth = Math.min(1720, vw - 2 * minSideGap);
+    maxInsetX = Math.max(0, (vw - targetWidth) / 2);
+
+    if (heroStage) {
+      heroStage.style.setProperty('--hero-max-inset-x', `${maxInsetX.toFixed(1)}px`);
+    }
+
+    for (const item of sections) {
+      item.top = item.el.offsetTop;
+    }
+    lastHeroP = -1;
+    lastRatio = -1;
+  }
+
   function syncChoreographyMode() {
     if (!heroStage) return;
-    const enabled = desktopQuery.matches && !reducedMotion.matches;
-    heroStage.classList.toggle('is-choreographed', enabled);
-    if (!enabled) {
+    isChoreographed = desktopQuery.matches && !reducedMotion.matches;
+    heroStage.classList.toggle('is-choreographed', isChoreographed);
+    if (!isChoreographed) {
       heroStage.classList.remove('is-revealed');
       heroStage.style.removeProperty('--hero-p');
       heroStage.style.removeProperty('--hero-inset-x');
+      heroStage.style.removeProperty('--hero-max-inset-x');
       heroStage.style.removeProperty('--hero-reveal');
       heroStage.style.removeProperty('--hero-strip-o');
       heroStage.style.removeProperty('--hero-cue-o');
+      if (heroImage) heroImage.style.transform = '';
     }
+    measureLayout();
   }
 
   function smoothstep(edge0, edge1, x) {
@@ -502,57 +543,63 @@ function initLiveHeaderAndParallax() {
     ticking = false;
     const scrollY = window.scrollY || window.pageYOffset;
     const isScrolled = scrollY > 12;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
 
-    if (header) header.classList.toggle('is-scrolled', isScrolled);
-    if (logoImg) {
-      const targetSrc = isScrolled ? logoImg.dataset.logoDark : logoImg.dataset.logoLight;
-      if (targetSrc && logoImg.getAttribute('src') !== targetSrc) {
-        logoImg.setAttribute('src', targetSrc);
+    if (isScrolled !== lastIsScrolled) {
+      lastIsScrolled = isScrolled;
+      if (header) header.classList.toggle('is-scrolled', isScrolled);
+      if (logoImg) {
+        const targetSrc = isScrolled ? logoImg.dataset.logoDark : logoImg.dataset.logoLight;
+        if (targetSrc && logoImg.getAttribute('src') !== targetSrc) {
+          logoImg.setAttribute('src', targetSrc);
+        }
       }
     }
-    if (progressBar) progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+    const ratio = Math.round(Math.min(1, Math.max(0, scrollY / maxScroll)) * 2000) / 2000;
+    if (progressBar && ratio !== lastRatio) {
+      lastRatio = ratio;
+      progressBar.style.transform = `scaleX(${ratio})`;
+    }
 
     if (sections.length) {
-      const probe = scrollY + window.innerHeight * 0.32;
+      const probe = scrollY + viewHeight * 0.32;
       let activeId = null;
-      if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+      if (scrollY >= maxScroll - 40) {
         activeId = sections[sections.length - 1].el.id;
       } else {
         for (const item of sections) {
-          if (item.el.offsetTop <= probe) activeId = item.el.id;
+          if (item.top <= probe) activeId = item.el.id;
         }
       }
-      for (const item of sections) {
-        item.link.classList.toggle('is-active', item.el.id === activeId);
+      if (activeId !== lastActiveId) {
+        lastActiveId = activeId;
+        for (const item of sections) {
+          item.link.classList.toggle('is-active', item.el.id === activeId);
+        }
       }
     }
 
-    if (heroStage && heroStage.classList.contains('is-choreographed')) {
+    if (heroStage && isChoreographed) {
       const p = Math.min(1, Math.max(0, scrollY / STAGE_TRAVEL));
-      const reveal = smoothstep(0.08, 0.86, p);
-      const stripOpacity = smoothstep(0.14, 0.82, p);
-      const cueOpacity = 1 - smoothstep(0.0, 0.32, p);
+      if (p !== lastHeroP) {
+        lastHeroP = p;
+        const reveal = smoothstep(0.08, 0.86, p);
+        const stripOpacity = smoothstep(0.14, 0.82, p);
+        const cueOpacity = 1 - smoothstep(0.0, 0.32, p);
+        const insetX = maxInsetX * p;
 
-      // Match compressed hero-frame exact width to floating header shell (1720px max) on any monitor width
-      const vw = document.documentElement.clientWidth || window.innerWidth;
-      const minSideGap = Math.max(12, Math.min(28, vw * 0.02));
-      const targetWidth = Math.min(1720, vw - 2 * minSideGap);
-      const insetX = Math.max(0, ((vw - targetWidth) / 2) * p);
+        heroStage.style.setProperty('--hero-p', p.toFixed(4));
+        heroStage.style.setProperty('--hero-inset-x', `${insetX.toFixed(1)}px`);
+        heroStage.style.setProperty('--hero-reveal', reveal.toFixed(4));
+        heroStage.style.setProperty('--hero-strip-o', stripOpacity.toFixed(4));
+        heroStage.style.setProperty('--hero-cue-o', cueOpacity.toFixed(4));
+        heroStage.classList.toggle('is-revealed', p > 0.32);
 
-      heroStage.style.setProperty('--hero-p', p.toFixed(4));
-      heroStage.style.setProperty('--hero-inset-x', `${insetX.toFixed(1)}px`);
-      heroStage.style.setProperty('--hero-reveal', reveal.toFixed(4));
-      heroStage.style.setProperty('--hero-strip-o', stripOpacity.toFixed(4));
-      heroStage.style.setProperty('--hero-cue-o', cueOpacity.toFixed(4));
-      heroStage.classList.toggle('is-revealed', p > 0.32);
-
-      if (heroImage && scrollY > 0) {
-        heroImage.style.animation = 'none';
-        const scale = 1.04 - 0.04 * p;
-        const shift = p * 14;
-        heroImage.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+        if (heroImage) {
+          const scale = 1.04 - 0.04 * p;
+          const shift = p * 12;
+          heroImage.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+        }
       }
     }
   }
@@ -564,8 +611,27 @@ function initLiveHeaderAndParallax() {
     }
   }
 
+  let resizeTimer = 0;
+  function handleResize() {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      measureLayout();
+      requestTick();
+    }, 80);
+  }
+
   scrollCue?.addEventListener('click', () => {
     window.scrollTo({ top: STAGE_TRAVEL, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  });
+
+  // Re-measure cached document height if category switches change layout height
+  document.querySelectorAll('input[name="category"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      requestAnimationFrame(() => {
+        measureLayout();
+        requestTick();
+      });
+    });
   });
 
   syncChoreographyMode();
@@ -578,7 +644,11 @@ function initLiveHeaderAndParallax() {
     requestTick();
   });
   window.addEventListener('scroll', requestTick, { passive: true });
-  window.addEventListener('resize', requestTick, { passive: true });
+  window.addEventListener('resize', handleResize, { passive: true });
+  window.addEventListener('load', () => {
+    measureLayout();
+    requestTick();
+  }, { once: true });
   updateOnScroll();
 }
 
