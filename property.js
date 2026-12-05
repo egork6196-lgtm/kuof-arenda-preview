@@ -266,13 +266,21 @@ function showProperty(currentId, property) {
 
   document.getElementById('property-category').textContent = category.name;
   document.getElementById('property-title').textContent = property.title;
-  document.getElementById('property-type').textContent = property.type;
   document.getElementById('property-area').textContent = property.area;
   document.getElementById('property-rate').textContent = property.rate;
   document.getElementById('property-description').textContent = property.description;
   document.getElementById('property-terms').textContent = property.terms;
   document.getElementById('property-logistics').textContent = category.logistics;
   document.querySelector('[data-lightbox-title]').textContent = property.title;
+
+  const highlightsEl = document.getElementById('property-highlights');
+  if (highlightsEl && property.short) {
+    for (const part of property.short.split('·').map(s => s.trim()).filter(Boolean)) {
+      const li = document.createElement('li');
+      li.textContent = part;
+      highlightsEl.append(li);
+    }
+  }
 
   for (const link of document.querySelectorAll('[data-return], [data-return-all]')) {
     link.href = `index.html#${property.category}`;
@@ -284,6 +292,7 @@ function showProperty(currentId, property) {
   const specs = document.getElementById('property-specs');
   for (const [name, value] of property.specs) {
     const row = document.createElement('div');
+    row.className = 'property-spec-card';
     const label = document.createElement('dt');
     const val = document.createElement('dd');
     label.textContent = name;
@@ -294,7 +303,6 @@ function showProperty(currentId, property) {
 
   setupGallery(property.views);
   renderRelated(currentId, property.category, category.name);
-  setupCopyPhone();
   setupShareProperty(property);
   initPropertyHeaderProgress();
   document.getElementById('property').hidden = false;
@@ -841,15 +849,24 @@ function setupShareProperty(property) {
 function initPropertyHeaderProgress() {
   const header = document.querySelector('[data-site-header]');
   const progressBar = document.querySelector('[data-header-progress]');
+  const logoImg = header?.querySelector('.brand img[data-logo-light]');
   if (!header && !progressBar) return;
   let ticking = false;
 
   function update() {
     ticking = false;
     const scrollY = window.scrollY || window.pageYOffset;
+    const isScrolled = scrollY > 12;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
-    if (header) header.classList.toggle('is-scrolled', scrollY > 12);
+    if (header) header.classList.toggle('is-scrolled', isScrolled);
+    if (logoImg) {
+      // Inverted header on property page: dark logo at top (light header) -> white logo on scroll (dark floating header)
+      const targetSrc = isScrolled ? logoImg.dataset.logoLight : logoImg.dataset.logoDark;
+      if (targetSrc && logoImg.getAttribute('src') !== targetSrc) {
+        logoImg.setAttribute('src', targetSrc);
+      }
+    }
     if (progressBar) progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
   }
 
