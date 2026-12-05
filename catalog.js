@@ -1,13 +1,28 @@
-// Sliding pill helper for segmented category tabs
+// Liquid-spring sliding pill helper for segmented category tabs
 function attachSlidingPill(container, getActiveItem, pillClass) {
   if (!container) return { update: () => {} };
   const pill = document.createElement('span');
   pill.className = pillClass;
   pill.setAttribute('aria-hidden', 'true');
+  const gel = document.createElement('span');
+  gel.className = `${pillClass}__gel`;
+  pill.append(gel);
   container.prepend(pill);
   container.classList.add('has-pill');
 
   let initialized = false;
+  let lastLeft = null;
+  let flowTimer;
+
+  function triggerLiquidFlow() {
+    if (reducedMotion.matches) return;
+    pill.classList.remove('is-flowing');
+    void pill.offsetWidth;
+    pill.classList.add('is-flowing');
+    window.clearTimeout(flowTimer);
+    flowTimer = window.setTimeout(() => pill.classList.remove('is-flowing'), 480);
+  }
+
   function update(instant = false) {
     const active = getActiveItem();
     if (!active || container.hidden) return;
@@ -17,14 +32,25 @@ function attachSlidingPill(container, getActiveItem, pillClass) {
     const width = active.offsetWidth;
     const height = active.offsetHeight;
     if (!width || !height) return;
+    const moved = initialized && !instant && lastLeft !== null && Math.abs(left - lastLeft) > 2;
+    lastLeft = left;
     pill.style.width = `${width}px`;
     pill.style.height = `${height}px`;
     pill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    if (moved) triggerLiquidFlow();
     if (!initialized || instant) {
       initialized = true;
       requestAnimationFrame(() => container.classList.add('is-pill-ready'));
     }
   }
+
+  // Tactile droplet squish while pointer is pressed on the switcher
+  container.addEventListener('pointerdown', () => {
+    if (!reducedMotion.matches) container.classList.add('is-pressing');
+  }, { passive: true });
+  const clearPress = () => container.classList.remove('is-pressing');
+  window.addEventListener('pointerup', clearPress, { passive: true });
+  window.addEventListener('pointercancel', clearPress, { passive: true });
 
   window.addEventListener('resize', () => update(true), { passive: true });
   document.fonts?.ready.then(() => update(true));
