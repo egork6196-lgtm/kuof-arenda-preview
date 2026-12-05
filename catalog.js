@@ -506,10 +506,10 @@ function initLiveHeaderAndParallax() {
       const stripOpacity = smoothstep(0.14, 0.82, p);
       const cueOpacity = 1 - smoothstep(0.0, 0.32, p);
 
-      // Match compressed hero-frame exact width to floating header shell (1360px max) on any monitor width
+      // Match compressed hero-frame exact width to floating header shell (1720px max) on any monitor width
       const vw = document.documentElement.clientWidth || window.innerWidth;
       const minSideGap = Math.max(12, Math.min(28, vw * 0.02));
-      const targetWidth = Math.min(1360, vw - 2 * minSideGap);
+      const targetWidth = Math.min(1720, vw - 2 * minSideGap);
       const insetX = Math.max(0, ((vw - targetWidth) / 2) * p);
 
       heroStage.style.setProperty('--hero-p', p.toFixed(4));

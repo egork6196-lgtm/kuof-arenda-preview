@@ -1,6 +1,6 @@
 .property-wrap {
-  --property-gap: clamp(24px, 4.1vw, 64px);
-  max-width: var(--layout);
+  --property-gap: clamp(24px, 4.1vw, 72px);
+  max-width: 1520px;
   padding-block: clamp(24px, 4vw, 52px) clamp(58px, 8vw, 108px);
 }
 

@@ -14,8 +14,8 @@
   --focus: #916020;
   --font: 'Golos Text', 'Segoe UI', sans-serif;
   --display: 'Golos Text', 'Segoe UI', sans-serif;
-  --layout: 1320px;
-  --gutter: clamp(18px, 3vw, 48px);
+  --layout: 1680px;
+  --gutter: clamp(18px, 3vw, 52px);
   --header: 84px;
   --radius-small: 6px;
   --radius-control: 8px;
