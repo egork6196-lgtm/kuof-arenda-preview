@@ -129,7 +129,7 @@
   .card-slider__arrow { opacity: 0; }
   .card-slider__arrow--prev { transform: translate3d(-8px, -50%, 0); }
   .card-slider__arrow--next { transform: translate3d(8px, -50%, 0); }
-  .listing-card:is(:hover, :focus-within) .card-slider__arrow {
+  .listing-card:is(:hover, :has(:focus-visible)) .card-slider__arrow {
     opacity: .96;
     transform: translate3d(0, -50%, 0);
   }
@@ -254,7 +254,7 @@
 /* Desktop hover slide-up drawer without redundant '+' button */
 @media (hover: hover) and (pointer: fine) {
   .listing-card__toggle { display: none; }
-  .listing-card:is(:hover, :focus-within) .listing-card__description {
+  .listing-card:is(:hover, :has(:focus-visible)) .listing-card__description {
     visibility: visible;
     transform: translateY(0);
     transition-delay: 0s;

@@ -293,6 +293,7 @@ function initCardSliders() {
         event.preventDefault();
         event.stopPropagation();
         goTo(idx);
+        if (event.detail > 0) dot.blur();
       });
       dotsWrap.append(dot);
       return dot;
@@ -314,12 +315,14 @@ function initCardSliders() {
       event.preventDefault();
       event.stopPropagation();
       goTo(current - 1);
+      if (event.detail > 0) prevBtn.blur();
     });
 
     nextBtn.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
       goTo(current + 1);
+      if (event.detail > 0) nextBtn.blur();
     });
 
     card?.addEventListener('pointerenter', preloadPhotos, { once: true, passive: true });
