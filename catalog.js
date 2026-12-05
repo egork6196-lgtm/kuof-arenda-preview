@@ -600,3 +600,15 @@ function initTerritoryReveal() {
 }
 
 initTerritoryReveal();
+
+// Footer format links switch active catalog category smoothly
+document.querySelectorAll('[data-footer-cat]').forEach((link) => {
+  link.addEventListener('click', () => {
+    const cat = link.dataset.footerCat;
+    const radio = document.querySelector(`input[name="category"][value="${cat}"]`);
+    if (radio) {
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+});

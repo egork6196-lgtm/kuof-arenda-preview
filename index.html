@@ -319,72 +319,113 @@
     <section class="site-info wrap" id="site" aria-labelledby="site-title">
       <div class="section-head">
         <h2 id="site-title">Территория</h2>
-        <p>Промышленная площадка на ул. Ленина, 95 — удобный заезд, охрана и грузовая инфраструктура.</p>
+        <p>Промышленная площадка в центре старой части города на ул. Ленина, 95.</p>
       </div>
-      <div class="site-features">
-        <article>
-          <div class="feature-top">
-            <span class="facility-icon icon icon-entry" aria-hidden="true"></span>
-            <span class="feature-index" aria-hidden="true">01</span>
-          </div>
-          <p class="feature-metric" aria-hidden="true">4 въезда</p>
-          <h3>Заезд и парковка</h3>
-          <p>Четыре въезда на территорию и парковка рядом с корпусами.</p>
-        </article>
-        <article>
-          <div class="feature-top">
-            <span class="facility-icon icon icon-shield" aria-hidden="true"></span>
-            <span class="feature-index" aria-hidden="true">02</span>
-          </div>
-          <p class="feature-metric" aria-hidden="true">24/7</p>
-          <h3>Охрана территории</h3>
-          <p>Круглосуточная охрана и видеонаблюдение по периметру.</p>
-        </article>
-        <article>
-          <div class="feature-top">
-            <span class="facility-icon icon icon-lift" aria-hidden="true"></span>
-            <span class="feature-index" aria-hidden="true">03</span>
-          </div>
-          <p class="feature-metric" aria-hidden="true">Лифт + кран</p>
-          <h3>Подъём грузов</h3>
-          <p>Грузовые лифты и кран-балка для перемещения грузов и оборудования.</p>
-        </article>
+      <div class="territory-split">
+        <figure class="territory-media territory-media--pending" data-territory-map-slot aria-label="Схема территории КУОФ на ул. Ленина, 95">
+          <figcaption>ул. Ленина, 95 · 4 въезда на площадку</figcaption>
+        </figure>
+        <div class="territory-list">
+          <article class="territory-item">
+            <span class="territory-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M3 20V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12"/>
+                <path d="M7 20v-7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v7"/>
+                <path d="M7 15h10"/>
+                <path d="M10 9h4"/>
+              </svg>
+            </span>
+            <div>
+              <h3>Четыре въезда и парковка</h3>
+              <p>Удобный заезд грузового и легкового транспорта, парковка рядом с корпусами.</p>
+            </div>
+          </article>
+          <article class="territory-item">
+            <span class="territory-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 3l7 3v5.5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V6l7-3z"/>
+                <path d="M9.2 12.2l2 2 3.8-4.2"/>
+              </svg>
+            </span>
+            <div>
+              <h3>Охрана 24/7</h3>
+              <p>Круглосуточный пост охраны и видеонаблюдение по всему периметру площадки.</p>
+            </div>
+          </article>
+          <article class="territory-item">
+            <span class="territory-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 3v4"/>
+                <path d="M9.5 7h5"/>
+                <path d="M12 7v3a2 2 0 1 1-2 2"/>
+                <rect x="6" y="13" width="12" height="8" rx="1.5"/>
+                <path d="M12 13v8"/>
+              </svg>
+            </span>
+            <div>
+              <h3>Грузовые лифты и кран-балка</h3>
+              <p>Оборудование для подъёма и перемещения грузов, паллет и станков на этажи.</p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="contacts" id="contacts" aria-labelledby="contacts-title">
-      <div class="wrap contacts-grid">
-        <div>
-          <h2 id="contacts-title">Приезжайте<br>на просмотр</h2>
-          <p>Позвоните, чтобы уточнить наличие помещений и договориться о встрече.</p>
-          <p class="contacts-hint">При звонке удобно назвать формат помещения, ориентировочную площадь и требования к подъезду или оборудованию.</p>
-        </div>
-        <div class="contact-data">
-          <div class="contact-phone-row">
-            <a class="contact-phone" href="tel:+79122850046">+7 912 285 00 46</a>
-            <button class="copy-phone" type="button" data-copy-phone="+7 912 285 00 46" aria-label="Скопировать номер телефона">
-              <span class="icon icon-copy" aria-hidden="true"></span>
-              <span data-copy-label>Скопировать</span>
-            </button>
+    <section class="contacts-finale" id="contacts" aria-labelledby="contacts-title">
+      <div class="finale-card">
+        <div class="finale-head">
+          <div>
+            <h2 id="contacts-title">Приезжайте на просмотр</h2>
+            <p>Позвоните, чтобы уточнить наличие помещений и договориться о встрече.</p>
           </div>
-          <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
-          <address>Каменск-Уральский, ул. Ленина, 95</address>
-          <div class="contact-actions">
-            <a class="button button-primary" href="https://yandex.ru/maps/org/kuof/1133685839/" target="_blank" rel="noopener noreferrer">Яндекс Карты <span class="icon icon-up-right" aria-hidden="true"></span></a>
-            <a class="button button-dark-outline" href="https://2gis.ru/k_uralskiy/search/%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0%2C%2095" target="_blank" rel="noopener noreferrer">2ГИС <span class="icon icon-up-right" aria-hidden="true"></span></a>
+          <div class="finale-phone-wrap">
+            <a class="finale-phone" href="tel:+79122850046">
+              <span class="icon icon-phone" aria-hidden="true"></span>
+              <span>+7 912 285 00 46</span>
+            </a>
           </div>
         </div>
+
+        <div class="finale-cols">
+          <div class="finale-col">
+            <p class="finale-col-title">Адрес и маршрут</p>
+            <address>Каменск-Уральский, ул. Ленина, 95</address>
+            <div class="contact-actions">
+              <a class="button button-primary" href="https://yandex.ru/maps/org/kuof/1133685839/" target="_blank" rel="noopener noreferrer">Яндекс Карты <span class="icon icon-up-right" aria-hidden="true"></span></a>
+              <a class="button button-dark-outline" href="https://2gis.ru/k_uralskiy/search/%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0%2C%2095" target="_blank" rel="noopener noreferrer">2ГИС <span class="icon icon-up-right" aria-hidden="true"></span></a>
+            </div>
+          </div>
+
+          <div class="finale-col">
+            <p class="finale-col-title">Форматы помещений</p>
+            <nav class="finale-col-links" aria-label="Форматы помещений">
+              <a href="#catalog" data-footer-cat="warehouse">Склады и производства</a>
+              <a href="#catalog" data-footer-cat="retail">Торговые помещения</a>
+              <a href="#catalog" data-footer-cat="office">Офисы 10–30 м²</a>
+              <a href="#site">О территории</a>
+            </nav>
+          </div>
+
+          <div class="finale-col">
+            <p class="finale-col-title">Площадка КУОФ</p>
+            <div class="finale-facts">
+              <span>Ставка аренды <strong>от 248 ₽/м²</strong></span>
+              <span>Площади 10–776 м²</span>
+              <span>4 въезда · Охрана 24/7</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="finale-bottom">
+          <a class="finale-brand" href="#main" aria-label="КУОФ, к началу страницы">
+            <img src="assets/logo.png" alt="КУОФ" width="90" height="24">
+            <span>Коммерческая недвижимость</span>
+          </a>
+          <a class="finale-up-pill" href="#main">Наверх <span class="icon icon-up" aria-hidden="true"></span></a>
+        </footer>
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-row">
-      <a class="brand" href="#main" aria-label="КУОФ, к началу страницы"><img src="assets/logo.png" alt="КУОФ" width="90" height="24"></a>
-      <span>Коммерческая недвижимость</span>
-      <a class="footer-up" href="#main">Наверх <span class="icon icon-up" aria-hidden="true"></span></a>
-    </div>
-  </footer>
 
 </body>
 </html>
