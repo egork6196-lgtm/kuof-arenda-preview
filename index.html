@@ -345,45 +345,59 @@
               </defs>
 
               <g class="tmap-streets">
-                <text x="975" y="66">УЛ. ЛЕНИНА</text>
-                <text x="292" y="312" transform="rotate(-90 292 312)">УЛ. СВЕРДЛОВА</text>
+                <text x="1028" y="66">УЛ. ЛЕНИНА</text>
+                <text x="292" y="302" transform="rotate(-90 292 302)">УЛ. СВЕРДЛОВА</text>
                 <text x="488" y="752">РЕЧНОЙ ПЕР.</text>
+              </g>
+
+              <!-- Subtle schematic internal driveway flow lines -->
+              <g fill="none" stroke="#e6b968" stroke-opacity="0.58" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 702 182 L 702 490 Q 702 528 742 536 L 762 544 L 762 652"/>
+                <path d="M 366 468 L 496 468"/>
+                <path d="M 532 168 L 532 252"/>
               </g>
 
               <g class="territory-buildings-layer" data-territory-buildings></g>
 
               <g filter="url(#tmap-shadow)">
+                <!-- Главный вход в корпус № 1 (с ул. Ленина) -->
+                <circle cx="614" cy="120" r="8" fill="#161714" stroke="#f7f4ec" stroke-width="3"/>
+                <rect x="572" y="138" width="84" height="30" rx="15" fill="#161714" fill-opacity="0.88" stroke="#f7f4ec" stroke-opacity="0.65" stroke-width="1.6"/>
+                <text class="tmap-entry-label" x="614" y="159">Вход</text>
+
                 <!-- Въезд 1: Арка с ул. Ленина -->
-                <line x1="702" y1="78" x2="702" y2="168" stroke="#141512" stroke-width="10.5" stroke-linecap="round" marker-end="url(#tmap-arrow-dark)"/>
-                <line x1="702" y1="78" x2="702" y2="168" stroke="#e6b968" stroke-width="5.8" stroke-linecap="round" marker-end="url(#tmap-arrow-gold)"/>
-                <rect x="646" y="14" width="136" height="48" rx="24" fill="#161714" fill-opacity="0.93" stroke="#e6b968" stroke-width="2.2"/>
+                <line x1="702" y1="78" x2="702" y2="170" stroke="#141512" stroke-width="10.5" stroke-linecap="round" marker-end="url(#tmap-arrow-dark)"/>
+                <line x1="702" y1="78" x2="702" y2="170" stroke="#e6b968" stroke-width="5.8" stroke-linecap="round" marker-end="url(#tmap-arrow-gold)"/>
+                <rect x="646" y="14" width="204" height="48" rx="24" fill="#161714" fill-opacity="0.93" stroke="#e6b968" stroke-width="2.2"/>
                 <circle cx="672" cy="38" r="14" fill="#e6b968"/>
                 <text class="tmap-num" x="672" y="45">1</text>
-                <text class="tmap-label" x="696" y="46">Арка</text>
+                <text class="tmap-label" x="696" y="46">Въезд · арка</text>
 
                 <!-- Въезд 2: Парковка с ул. Ленина -->
-                <line x1="532" y1="78" x2="532" y2="156" stroke="#141512" stroke-width="10.5" stroke-linecap="round" marker-end="url(#tmap-arrow-dark)"/>
-                <line x1="532" y1="78" x2="532" y2="156" stroke="#e6b968" stroke-width="5.8" stroke-linecap="round" marker-end="url(#tmap-arrow-gold)"/>
-                <rect x="424" y="14" width="190" height="48" rx="24" fill="#161714" fill-opacity="0.93" stroke="#e6b968" stroke-width="2.2"/>
-                <circle cx="450" cy="38" r="14" fill="#e6b968"/>
-                <text class="tmap-num" x="450" y="45">2</text>
-                <text class="tmap-label" x="474" y="46">Парковка</text>
+                <line x1="532" y1="78" x2="532" y2="158" stroke="#141512" stroke-width="10.5" stroke-linecap="round" marker-end="url(#tmap-arrow-dark)"/>
+                <line x1="532" y1="78" x2="532" y2="158" stroke="#e6b968" stroke-width="5.8" stroke-linecap="round" marker-end="url(#tmap-arrow-gold)"/>
+                <rect x="356" y="14" width="256" height="48" rx="24" fill="#161714" fill-opacity="0.93" stroke="#e6b968" stroke-width="2.2"/>
+                <circle cx="382" cy="38" r="14" fill="#e6b968"/>
+                <text class="tmap-num" x="382" y="45">2</text>
+                <text class="tmap-label" x="406" y="46">Въезд · парковка</text>
 
-                <!-- Въезд 3: Западный двор с ул. Свердлова -->
-                <line x1="274" y1="468" x2="354" y2="468" stroke="#141512" stroke-width="10.5" stroke-linecap="round" marker-end="url(#tmap-arrow-dark)"/>
-                <line x1="274" y1="468" x2="354" y2="468" stroke="#e6b968" stroke-width="5.8" stroke-linecap="round" marker-end="url(#tmap-arrow-gold)"/>
-                <rect x="74" y="444" width="152" height="48" rx="24" fill="#161714" fill-opacity="0.93" stroke="#e6b968" stroke-width="2.2"/>
-                <circle cx="100" cy="468" r="14" fill="#e6b968"/>
-                <text class="tmap-num" x="100" y="475">3</text>
-                <text class="tmap-label" x="124" y="476">Двор</text>
+                <!-- Въезд 3: с ул. Свердлова -->
+                <line x1="274" y1="468" x2="358" y2="468" stroke="#141512" stroke-width="10.5" stroke-linecap="round" marker-end="url(#tmap-arrow-dark)"/>
+                <line x1="274" y1="468" x2="358" y2="468" stroke="#e6b968" stroke-width="5.8" stroke-linecap="round" marker-end="url(#tmap-arrow-gold)"/>
+                <rect x="24" y="444" width="232" height="48" rx="24" fill="#161714" fill-opacity="0.93" stroke="#e6b968" stroke-width="2.2"/>
+                <circle cx="50" cy="468" r="14" fill="#e6b968"/>
+                <text class="tmap-num" x="50" y="475">3</text>
+                <text class="tmap-label" x="74" y="476">Въезд · Свердлова</text>
 
-                <!-- Въезд 4: Южный заезд с Речного пер. -->
-                <line x1="762" y1="744" x2="762" y2="668" stroke="#141512" stroke-width="10.5" stroke-linecap="round" marker-end="url(#tmap-arrow-dark)"/>
-                <line x1="762" y1="744" x2="762" y2="668" stroke="#e6b968" stroke-width="5.8" stroke-linecap="round" marker-end="url(#tmap-arrow-gold)"/>
-                <rect x="794" y="728" width="228" height="48" rx="24" fill="#161714" fill-opacity="0.93" stroke="#e6b968" stroke-width="2.2"/>
+                <!-- Въезд 4: с Речного пер. -->
+                <line x1="762" y1="744" x2="762" y2="664" stroke="#141512" stroke-width="10.5" stroke-linecap="round" marker-end="url(#tmap-arrow-dark)"/>
+                <line x1="762" y1="744" x2="762" y2="664" stroke="#e6b968" stroke-width="5.8" stroke-linecap="round" marker-end="url(#tmap-arrow-gold)"/>
+                <line x1="924" y1="744" x2="924" y2="676" stroke="#141512" stroke-opacity="0.72" stroke-width="8" stroke-linecap="round" marker-end="url(#tmap-arrow-dark)"/>
+                <line x1="924" y1="744" x2="924" y2="676" stroke="#e6b968" stroke-opacity="0.88" stroke-width="4.4" stroke-linecap="round" marker-end="url(#tmap-arrow-gold)"/>
+                <rect x="794" y="728" width="292" height="48" rx="24" fill="#161714" fill-opacity="0.93" stroke="#e6b968" stroke-width="2.2"/>
                 <circle cx="820" cy="752" r="14" fill="#e6b968"/>
                 <text class="tmap-num" x="820" y="759">4</text>
-                <text class="tmap-label" x="844" y="760">Южный въезд</text>
+                <text class="tmap-label" x="844" y="760">Въезд · Речной пер.</text>
               </g>
             </svg>
           </div>

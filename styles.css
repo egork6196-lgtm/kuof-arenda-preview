@@ -715,9 +715,16 @@ p { color: var(--muted); }
 }
 .territory-overlay .tmap-label {
   font-family: var(--font);
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 600;
   fill: #f7f4ec;
+}
+.territory-overlay .tmap-entry-label {
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 650;
+  fill: #f7f4ec;
+  text-anchor: middle;
 }
 .territory-media figcaption {
   position: absolute;
