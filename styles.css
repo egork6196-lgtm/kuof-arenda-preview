@@ -676,22 +676,49 @@ p { color: var(--muted); }
   background: #1b1c19;
   box-shadow: 0 24px 52px -34px rgb(27 28 25 / .34);
 }
-.territory-media--pending {
-  border-style: dashed;
-  border-color: #cfc6b2;
-  background:
-    linear-gradient(90deg, rgb(27 28 25 / .03) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(rgb(27 28 25 / .03) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(155deg, #f0ebe0 0%, #e7e0d2 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .65);
+.territory-map-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform .65s cubic-bezier(.22, 1, .36, 1);
 }
+.territory-media:hover .territory-map-stage { transform: scale(1.018); }
 .territory-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .65s cubic-bezier(.22, 1, .36, 1);
 }
-.territory-media:hover img { transform: scale(1.025); }
+.territory-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.territory-overlay .tmap-streets text {
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  fill: rgb(250 248 242 / .92);
+  stroke: rgb(16 17 14 / .75);
+  stroke-width: 5px;
+  paint-order: stroke;
+  text-anchor: middle;
+}
+.territory-overlay .tmap-num {
+  font-family: var(--font);
+  font-size: 20px;
+  font-weight: 800;
+  fill: #151613;
+  text-anchor: middle;
+}
+.territory-overlay .tmap-label {
+  font-family: var(--font);
+  font-size: 22px;
+  font-weight: 600;
+  fill: #f7f4ec;
+}
 .territory-media figcaption {
   position: absolute;
   left: 14px;
